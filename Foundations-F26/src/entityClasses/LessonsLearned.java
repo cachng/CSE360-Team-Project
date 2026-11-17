@@ -151,6 +151,12 @@ public class LessonsLearned {
 
 	/** Experience information: who spent the effort, e.g. "Ana 3h testing, Ben 2h review". */
 	private String effortNotes;
+	
+	/**If post is hidden by an Admin, the hidden flag will be true, making it unaccessible 
+	*  True: Hidden 
+	*  False: Visible
+	*/
+	private boolean hidden;
 
 	/**
 	 * <p> Constructor: LessonsLearned() </p>
@@ -172,6 +178,7 @@ public class LessonsLearned {
 		module = 1;
 		category = Category.GENERAL;
 		lockedFields = "";
+		hidden = false;
 		whatWasDone = "";
 		howItWasDone = "";
 		hoursSpent = 0;
@@ -227,7 +234,16 @@ public class LessonsLearned {
 	 * @return the category of this lesson
 	 */
 	public Category getCategory() { return category; }
-
+	
+	/**
+	 * <p> Method: isHidden() </p>
+	 * @return the boolean of whether this lesson is hidden
+	 */
+	public boolean isHidden() {
+		return hidden;
+	}
+	
+	
 	// ----- Setters (Create and Update) -----
 	// Each setter validates its parameter before storing it, so a lesson in memory is
 	// always valid.  An invalid value causes an IllegalArgumentException carrying the same
@@ -255,6 +271,9 @@ public class LessonsLearned {
 	 * 
 	 * @see #validateTitle(String)
 	 */
+	
+	
+	
 	public void setTitle(String title) {
 		check(validateTitle(title));
 		this.title = title.trim();
@@ -386,6 +405,7 @@ public class LessonsLearned {
 	private static void check(String error) {
 		if (!error.isEmpty()) throw new IllegalArgumentException(error);
 	}
+	
 
 	// ----- Static validations -----
 	// Each returns "" when the input is valid, or an error message the GUI can show.

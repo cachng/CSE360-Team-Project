@@ -87,7 +87,7 @@ public class ViewGuiNewLessonsLearned {
 	protected static TextField text_Category = new TextField();
 
 	/** Validates the inputs and saves the new lesson (Contributor User Story: create a lesson). */
-	protected static Button button_CreateLessonSetup = new Button("Lesson Creation");
+	protected static Button button_CreateLessonSetup = new Button("Post your Lesson");
 
 	/** Returns to the Contributor home page without saving. */
 	protected static Button button_Return = new Button("Return");
@@ -189,7 +189,7 @@ public class ViewGuiNewLessonsLearned {
 				text_Title, text_Module, text_Description, text_Category,
 				button_CreateLessonSetup, line_Separator4, button_Return, button_Quit);
 
-		theStage.setTitle("CSE 360 Foundation Code: New Lesson Learned");
+		theStage.setTitle("Create a New Lesson Learned");
 		theStage.setScene(theNewLessonScene);
 		theStage.show();
 	}

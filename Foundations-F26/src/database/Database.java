@@ -143,11 +143,14 @@ public class Database {
 	            + "dateCreated VARCHAR(30), "
 	            + "dateUpdated VARCHAR(30), "
 	            + "lockedFields VARCHAR(200) DEFAULT '', "
+	            + "hiddenLesson BOOL DEFAULT FALSE, " // Hidden flag for hidden lessons
 	            + "whatWasDone VARCHAR(2000), "
 	            + "howItWasDone VARCHAR(2000), "
 	            + "hoursSpent DOUBLE DEFAULT 0, "
 	            + "effortNotes VARCHAR(2000))";
 	    statement.execute(lessonsTable);
+	    statement.execute("ALTER TABLE lessonsDB ADD COLUMN IF NOT EXISTS hiddenLesson BOOL DEFAULT FALSE");
+	    
 	}
 
 
@@ -241,6 +244,29 @@ public class Database {
 			pstmt.executeUpdate();
 		}
 		
+	}
+	
+	public boolean deleteUser(String username) {
+	    // Fetch user details first so we can log their role(s) upon deletion
+	    getUserAccountDetails(username);
+	    String role = "";
+	    if (currentAdminRole) role = "Admin";
+	    else if (currentContributor) role = "Contributor";
+	    else if (currentNewRole2) role = "Role2";
+
+	    String query = "DELETE FROM userDB WHERE userName = ?";
+	    try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+	        pstmt.setString(1, username);
+	        int rowsAffected = pstmt.executeUpdate();
+	        if (rowsAffected > 0) {
+	            System.out.println("User Deletion: " + username + ", " + role);
+	            return true;
+	        }
+	        return false;
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	        return false;
+	    }
 	}
 	
 /*******
@@ -1194,12 +1220,15 @@ public boolean loginContributor(User user) {
 				&& !LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole))
 			return "Role '" + actingRole + "' cannot manage lessons. Use Admin or Contributor.";
 		LessonsLearned stored = getLesson(id);
+		
 		if (stored == null) return "No lesson exists with id " + id + ".";
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)
 				&& !stored.getAuthor().equals(actingUser))
 			return "You can only access lessons you created.";
 		return "";
 	}
+	
+	
 
 	
 	/*******
@@ -1257,7 +1286,7 @@ public boolean loginContributor(User user) {
 		
 		LessonsLearned stored = getLesson(lesson.getId());
 		String locks = stored.getLockedFields();		// contributors keep the stored locks
-		
+								// Boolean that notes if the lesson is hidden 		
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)) {
 			if (stored.isFieldLocked("title") && !stored.getTitle().equals(lesson.getTitle()))
 				return "The title is locked and cannot be edited.";
@@ -1270,19 +1299,21 @@ public boolean loginContributor(User user) {
 				return "The module is locked and cannot be edited.";
 		} else {
 			locks = lesson.getLockedFields();			// only Admin can change locks
+			boolean makeHidden = lesson.isHidden();		// only Admin can hide and unhide lessons
 		}
 		
 		lesson.touch();
 		String update = "UPDATE lessonsDB SET title = ?, description = ?, category = ?, "
-				+ "moduleNumber = ?, lockedFields = ?, dateUpdated = ? WHERE id = ?";
+				+ "moduleNumber = ?, lockedFields = ?, hiddenLesson = ?, dateUpdated = ? WHERE id = ?"; //added hiddenLesson
 		try (PreparedStatement pstmt = connection.prepareStatement(update)) {
 			pstmt.setString(1, lesson.getTitle());
 			pstmt.setString(2, lesson.getDescription());
 			pstmt.setString(3, lesson.getCategory().name());
 			pstmt.setInt(4, lesson.getModule());
 			pstmt.setString(5, locks);
-			pstmt.setString(6, lesson.getDateUpdated());
-			pstmt.setInt(7, lesson.getId());
+			pstmt.setBoolean(6, lesson.isHidden());
+			pstmt.setString(7, lesson.getDateUpdated());
+			pstmt.setInt(8, lesson.getId());
 			pstmt.executeUpdate();
 			return "";
 		} catch (SQLException e) {
@@ -1304,9 +1335,10 @@ public boolean loginContributor(User user) {
 	 * @return an empty string on success, else a helpful error message.
 	 */
 	public String deleteLesson(int id, String actingUser, String actingRole) {
-		String error = checkAccess(id, actingUser, actingRole);
+		String error = checkAccess(id, actingUser, actingRole); //If the user is an admin, they will have access under checkAcess
 		if (!error.isEmpty()) return error;
 		LessonsLearned stored = getLesson(id);
+		
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole) && stored.isLocked())
 			return "This lesson has locked fields (" + stored.getLockedFields()
 					+ ") and cannot be deleted.";

@@ -128,6 +128,9 @@ public class LessonsLearnedList {
 	 * so the null check in {@link #add(LessonsLearned)} cannot be bypassed and the list cannot
 	 * be changed behind its back. </p>
 	 * 
+	 * 
+	 * ** Future functionality: Make it so the hidden flag makes a lesson not seen by anyone but admins 
+	 * 
 	 * @return an unmodifiable view of the lessons in this list, in the order they were added
 	 */
 	public List<LessonsLearned> getAll() { return Collections.unmodifiableList(lessons); }
