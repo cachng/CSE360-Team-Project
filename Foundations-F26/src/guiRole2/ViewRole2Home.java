@@ -182,6 +182,30 @@ public class ViewRole2Home {
 		listView_Lessons.setItems(items);
 	}
 	
+	/***********
+	 * Loads all student lessons from the database into the list view.
+	 */
+	public static void refreshLessonSearch(String query) {
+		ObservableList<String> items = FXCollections.observableArrayList();
+		LessonsLearnedList list = theDatabase.getAllLessons();
+		
+		if (list != null && list.getAll() != null) {
+			for (LessonsLearned l : list.getAll()) {
+				if(l.getTitle().contains(query) || l.getDescription().contains(query)){
+					int id = l.getId();
+					LessonEndorsement endorsement = endorsementService.getEndorsement(id);
+					String status = (endorsement != null && endorsement.isEndorsed()) ? "[ENDORSED]" : "";
+					items.add("ID: " + id + " | [" + l.getCategory() + " - Mod " + l.getModule() + "] " + l.getTitle() + status);
+				}
+			}
+		}
+		
+		if (items.isEmpty()) {
+			items.add("No lessons found in the system.");
+		}
+		listView_Lessons.setItems(items);
+	}
+	
 	/**********
 	 * Gets the ID of the lesson currently selected in the list.
 	 */

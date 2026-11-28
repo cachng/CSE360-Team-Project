@@ -2,23 +2,15 @@ package guiRole2;
 
 
 /*******
- * <p> Title: ControllerRole2Home Class. </p>
+ * <p> Title: ControllerRole2Home Class. (Viewer / Staff Reviewer Controller) </p>
  * 
- * <p> Description: The Java/FX-based Role 2 Home Page.  This class provides the controller
- * actions basic on the user's use of the JavaFX GUI widgets defined by the View class.
+ * <p> Description: The JavaFX Controller for the Viewer / Reviewer role (Role 2 / Role 3). 
+ * Following the Foundations MVC pattern, this Controller just supplies methods like the account update methods
+ * including performUpdate, performLogout and performQuit. In addition, it also includes the performSearch
+ * method to enable a more specific overview of the lessons learned. </p>
  * 
- * This page is a stub for establish future roles for the application.
+ * @author Thomas Dunham (Project Team 37)
  * 
- * The class has been written assuming that the View or the Model are the only class methods that
- * can invoke these methods.  This is why each has been declared at "protected".  Do not change any
- * of these methods to public.</p>
- * 
- * <p> Copyright: Lynn Robert Carter © 2025 </p>
- * 
- * @author Lynn Robert Carter
- * 
- * @version 1.00		2025-08-17 Initial version
- * @version 1.01		2025-09-16 Update Javadoc documentation *  
  */
 
 public class ControllerRole2Home {
@@ -48,7 +40,23 @@ public class ControllerRole2Home {
 	 */
 	protected static void performUpdate () {
 		guiUserUpdate.ViewUserUpdate.displayUserUpdate(ViewRole2Home.theStage, ViewRole2Home.theUser);
-	}	
+	}
+	
+	/**********
+	 * <p> Method: performSearch() </p>
+	 * 
+	 * <p> Description: This method brings up a more specific subgroup of the lessons
+	 * learned in accordance with a given keyword. </p>
+	 * 
+	 */
+	protected static void performSearch(String query) {
+		if(query.equals("")){
+			ViewRole2Home.refreshLessonList();
+		}
+		else {
+			ViewRole2Home.refreshLessonSearch(query);
+		}
+	}
 
 	/**********
 	 * <p> Method: performLogout() </p>
