@@ -8,6 +8,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
@@ -61,6 +62,9 @@ public class ViewRole2Home {
 	protected static Button button_EndorseLesson = new Button("Endorse Lesson");
 	protected static Button button_RevokeEndorsement = new Button("Revoke Endorsement");
 	protected static Button button_RefreshList = new Button("Refresh Lessons");
+	// Search filer controls
+	protected static TextField text_Search = new TextField();
+	protected static Button button_Search = new Button("Search");
 	
 	protected static Label label_LessonsList = new Label("All Lessons Learned (Select one to view):");
 	protected static ListView<String> listView_Lessons = new ListView<String>();
@@ -124,6 +128,15 @@ public class ViewRole2Home {
 		setupButtonUI(button_RefreshList, "Dialog", 14, 160, Pos.CENTER, 585, 110);
 		button_RefreshList.setOnAction((_) -> { refreshLessonList(); });
 		
+		
+		// Area 2: Search text field and button
+		setupTextUI(text_Search, "Arial", 14, 255, Pos.BASELINE_LEFT, 20, 145, true);
+		text_Search.setPromptText("Search title or keyword...");
+		text_Search.setOnAction((_) -> { ControllerRole2Home.performSearch(text_Search.getText().trim()); });
+		
+		setupButtonUI(button_Search, "Dialog", 13, 85, Pos.CENTER, 285, 144);
+		button_Search.setOnAction((_) -> { ControllerRole2Home.performSearch(text_Search.getText().trim()); });
+		
 		// Area 2: Left side list of lessons
 		setupLabelUI(label_LessonsList, "Arial", 15, 360, Pos.BASELINE_LEFT, 20, 155);
 		listView_Lessons.setLayoutX(20);
@@ -154,6 +167,7 @@ public class ViewRole2Home {
 		theRootPane.getChildren().addAll(
 				label_PageTitle, label_UserDetails, button_UpdateThisUser, line_Separator1,
 				button_ViewDetails, button_EndorseLesson, button_RevokeEndorsement, button_RefreshList,
+				text_Search, button_Search, 
 				label_LessonsList, listView_Lessons,
 				label_DetailsHeader, textArea_Details,
 				line_Separator4, button_Logout, button_Quit
@@ -284,6 +298,19 @@ public class ViewRole2Home {
 		l.setAlignment(p);
 		l.setLayoutX(x);
 		l.setLayoutY(y);
+	}
+	
+	/********
+	 * Helper for text field setup
+	 */
+	private static void setupTextUI(TextField t, String ff, double f, double w, Pos p, double x, double y, boolean e) {
+		t.setFont(Font.font(ff, f));
+		t.setMinWidth(w);
+		t.setMaxWidth(w);
+		t.setAlignment(p);
+		t.setLayoutX(x);
+		t.setLayoutY(y);
+		t.setEditable(e);
 	}
 	
 	/********
