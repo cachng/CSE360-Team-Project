@@ -73,9 +73,15 @@ public class ControllerMultipleRoleDispatch {
 			
 			// It is Role 2 Role
 			guiRole2.ViewRole2Home.displayRole2Home(
-					guiMultipleRoleDispatch.ViewMultipleRoleDispatch.theStage, 
+					guiMultipleRoleDispatch.ViewMultipleRoleDispatch.theStage,
 					guiMultipleRoleDispatch.ViewMultipleRoleDispatch.theUser);
-			
+
+		// See if Curator (TP4)
+		} else if (role.compareTo("Curator") == 0) {
+			guiCuratorHome.ViewCuratorHome.displayCuratorHome(
+					guiMultipleRoleDispatch.ViewMultipleRoleDispatch.theStage,
+					guiMultipleRoleDispatch.ViewMultipleRoleDispatch.theUser);
+
 		} else {
 			// Invalid role
 			System.out.println("*** ERROR *** GUIMultipleRoleDispatch was asked to dispatch to " +

@@ -116,6 +116,15 @@ public class ControllerContributorHome {
 		LessonsLearned lesson = theDatabase.getLesson(lessonId);
 		if (lesson == null) return;
 
+		// TP4: tell the Contributor straight away if a Curator has locked the title, instead
+		// of letting them type a change that cannot be saved (the Database also checks this)
+		if (lesson.isFieldLocked("title")) {
+			showAlert("Locked", lesson.isLessonLocked()
+					? "This lesson has been locked by a Curator and cannot be edited."
+					: "The title is locked by a Curator and cannot be edited.");
+			return;
+		}
+
 		// Start the dialog with the current title so small changes are easy
 		TextInputDialog dialog = new TextInputDialog(lesson.getTitle());
 		dialog.setTitle("Edit Lesson Title");
@@ -157,6 +166,13 @@ public class ControllerContributorHome {
 	protected static void doAddExperience() {
 		int lessonId = getSelectedLessonId();
 		if (lessonId == -1) return;
+
+		// TP4: a lesson locked as a whole cannot get new experience information
+		LessonsLearned locked = theDatabase.getLesson(lessonId);
+		if (locked != null && locked.isLessonLocked()) {
+			showAlert("Locked", "This lesson has been locked by a Curator and cannot be changed.");
+			return;
+		}
 
 		// Prompt for What was done
 		TextInputDialog whatDialog = new TextInputDialog("Ran retro");

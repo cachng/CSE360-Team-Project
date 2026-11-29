@@ -24,7 +24,7 @@ import entityClasses.User;
  * <p> Description: JUnit 5 tests that implement the automatable rows of "TP2 Test Designs" for
  * guiAddRemoveRoles and guiMultipleRoleDispatch.
  *
- * Rows that depend on JavaFX screens (opening a page, the "<Select a User>" and "<Select a Role>"
+ * Rows that depend on JavaFX screens (opening a page, the "&lt;Select a User&gt;" and "&lt;Select a Role&gt;"
  * placeholders, logging in and being routed to a home page) are run as manual tests.
  *
  * Automated here:

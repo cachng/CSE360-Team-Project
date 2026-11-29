@@ -2,8 +2,11 @@
 	
 	import java.time.LocalDateTime;
 	import java.time.format.DateTimeParseException;
+	import java.util.ArrayList;
 	import java.util.Arrays;
+	import java.util.LinkedHashSet;
 	import java.util.List;
+	import java.util.Set;
 	
 	/*******
 	 * <p> Title: LessonsLearned Class. </p>
@@ -117,6 +120,20 @@
 	
 		/** Name of the Contributor role, which creates and manages its own lessons. */
 		public static final String ROLE_CONTRIBUTOR = "Contributor";
+
+		/**
+		 * Name of the Curator role (TP4), which may read every lesson, refine its details, add
+		 * search terms, merge time and effort data, and lock lessons or fields.
+		 */
+		public static final String ROLE_CURATOR = "Curator";
+
+		// ----- Curator limits (TP4) -----
+
+		/** Maximum total characters of the comma-separated search terms. */
+		public static final int SEARCH_TERMS_MAX = 1000;
+
+		/** Maximum characters in one search term. */
+		public static final int SEARCH_TERM_MAX_LENGTH = 50;
 	
 		// ----- Locking and experience limits (in preparation for the TP3 epics) -----
 	
@@ -151,7 +168,27 @@
 	
 		/** Experience information: who spent the effort, e.g. "Ana 3h testing, Ben 2h review". */
 		private String effortNotes;
-	
+
+		// ----- Curator information (TP4) -----
+
+		/**
+		 * Comma-separated extra search terms chosen by a Curator (with AI help), so users can find
+		 * the lesson with words that do not appear in its title or description.
+		 */
+		private String searchTerms;
+
+		/**
+		 * True when a Curator has locked the entire lesson.  A Contributor then cannot change any
+		 * field, add experience information, or delete the lesson.
+		 */
+		private boolean lessonLocked;
+
+		/** Merged time and effort statistics added by a Curator, or null if none. */
+		private EffortStatistics effortStatistics;
+
+		/** True when the Curator has made the merged statistics visible to the Contributor. */
+		private boolean statisticsVisible;
+
 		/**
 		 * <p> Constructor: LessonsLearned() </p>
 		 * 
@@ -176,6 +213,10 @@
 			howItWasDone = "";
 			hoursSpent = 0;
 			effortNotes = "";
+			searchTerms = "";
+			lessonLocked = false;
+			effortStatistics = null;
+			statisticsVisible = false;
 		}
 	
 		// ----- Getters (Read) -----
@@ -564,18 +605,48 @@
 		 * @return true if that field is locked, otherwise false
 		 */
 		public boolean isFieldLocked(String field) {
+			if (lessonLocked) return true;		// locking the whole lesson locks every field
 			return Arrays.asList(lockedFields.split(",")).contains(field);
 		}
-	
+
 		/**
 		 * <p> Method: isLocked() </p>
-		 * 
-		 * <p> Description: Reports whether any field of the lesson is locked.  A lesson with any
-		 * locked field counts as locked, and a Contributor cannot delete it. </p>
-		 * 
-		 * @return true if at least one field is locked, otherwise false
+		 *
+		 * <p> Description: Reports whether the lesson is locked in any way: the whole lesson, or
+		 * at least one field.  A Contributor cannot delete a locked lesson. </p>
+		 *
+		 * @return true if the lesson or at least one field is locked, otherwise false
 		 */
-		public boolean isLocked() { return !lockedFields.isEmpty(); }
+		public boolean isLocked() { return lessonLocked || !lockedFields.isEmpty(); }
+
+		/**
+		 * <p> Method: isLessonLocked() </p>
+		 * @return true if a Curator has locked the entire lesson
+		 */
+		public boolean isLessonLocked() { return lessonLocked; }
+
+		/**
+		 * <p> Method: setLessonLocked(boolean locked) </p>
+		 *
+		 * <p> Description: Locks or unlocks the entire lesson.  Only the Database class should
+		 * call this, after checking that the acting user is a Curator or Admin. </p>
+		 *
+		 * @param locked	true to lock the whole lesson, false to unlock it
+		 */
+		public void setLessonLocked(boolean locked) { this.lessonLocked = locked; }
+
+		/**
+		 * <p> Method: describeLocks() </p>
+		 *
+		 * <p> Description: A short, readable description of the locks for lists and dialogs. </p>
+		 *
+		 * @return "Entire lesson", the locked field names, or "None"
+		 */
+		public String describeLocks() {
+			if (lessonLocked) return "Entire lesson";
+			if (lockedFields.isEmpty()) return "None";
+			return lockedFields.replace(",", ", ");
+		}
 	
 		/**
 		 * <p> Method: setLockedFields(String csv) </p>
@@ -735,5 +806,157 @@
 			if (Double.isNaN(hours) || hours <= 0) return "Hours spent must be greater than 0.";
 			if (hours > HOURS_MAX) return "Hours spent cannot be more than " + HOURS_MAX + ".";
 			return "";
+		}
+
+		// ----- Search terms (TP4 Curator epic) -----
+
+		/**
+		 * <p> Method: getSearchTerms() </p>
+		 * @return the comma-separated search terms, or "" if there are none
+		 */
+		public String getSearchTerms() { return searchTerms; }
+
+		/**
+		 * <p> Method: getSearchTermList() </p>
+		 * @return the search terms as a list, empty if there are none
+		 */
+		public List<String> getSearchTermList() {
+			List<String> list = new ArrayList<>();
+			if (searchTerms.isEmpty()) return list;
+			for (String t : searchTerms.split(",")) if (!t.trim().isEmpty()) list.add(t.trim());
+			return list;
+		}
+
+		/**
+		 * <p> Method: setSearchTerms(String csv) </p>
+		 *
+		 * <p> Description: Sets the search terms after validating them.  Terms are trimmed,
+		 * converted to lower case, and duplicates are removed, so "Git, git , GitHub" is stored
+		 * as "git,github".  A null or empty value removes every search term. </p>
+		 *
+		 * @param csv	comma-separated search terms
+		 *
+		 * @throws IllegalArgumentException	if the terms are not valid
+		 *
+		 * @see #validateSearchTerms(String)
+		 */
+		public void setSearchTerms(String csv) {
+			check(validateSearchTerms(csv));
+			searchTerms = normalizeSearchTerms(csv);
+		}
+
+		/**
+		 * <p> Method: normalizeSearchTerms(String csv) </p>
+		 *
+		 * <p> Description: Trims, lower-cases, and removes empty and duplicate terms, keeping
+		 * the original order. </p>
+		 *
+		 * @param csv	comma-separated search terms
+		 *
+		 * @return the cleaned comma-separated terms, or "" if there are none
+		 */
+		public static String normalizeSearchTerms(String csv) {
+			if (csv == null) return "";
+			Set<String> terms = new LinkedHashSet<>();
+			for (String t : csv.split(",")) {
+				String term = t.trim().toLowerCase().replaceAll("\\s+", " ");
+				if (!term.isEmpty()) terms.add(term);
+			}
+			return String.join(",", terms);
+		}
+
+		/**
+		 * <p> Method: validateSearchTerms(String csv) </p>
+		 *
+		 * <p> Description: Checks that each term is no longer than SEARCH_TERM_MAX_LENGTH and the
+		 * whole cleaned list is no longer than SEARCH_TERMS_MAX characters.  An empty list is
+		 * valid. </p>
+		 *
+		 * @param csv	comma-separated search terms to check
+		 *
+		 * @return "" if valid, otherwise an error message
+		 */
+		public static String validateSearchTerms(String csv) {
+			String clean = normalizeSearchTerms(csv);
+			if (clean.isEmpty()) return "";
+			for (String t : clean.split(","))
+				if (t.length() > SEARCH_TERM_MAX_LENGTH)
+					return "Search term '" + t + "' is longer than " + SEARCH_TERM_MAX_LENGTH
+							+ " characters.";
+			if (clean.length() > SEARCH_TERMS_MAX)
+				return "Search terms cannot be longer than " + SEARCH_TERMS_MAX + " characters in total.";
+			return "";
+		}
+
+		/**
+		 * <p> Method: matchesSearch(String query) </p>
+		 *
+		 * <p> Description: Reports whether a user's search query finds this lesson.  The match
+		 * ignores case and looks in the title, the description, and the Curator's search terms,
+		 * so a lesson can be found with words that are not in its text.  Every word of the query
+		 * must appear somewhere; an empty query matches every lesson. </p>
+		 *
+		 * @param query	the text the user typed into the search box
+		 *
+		 * @return true if the lesson matches, otherwise false
+		 */
+		public boolean matchesSearch(String query) {
+			if (query == null || query.trim().isEmpty()) return true;
+			String haystack = (title + " " + description + " " + searchTerms.replace(",", " "))
+					.toLowerCase();
+			String phrase = query.trim().toLowerCase();
+			if (haystack.contains(phrase)) return true;
+			for (String term : getSearchTermList()) if (term.equals(phrase)) return true;
+			for (String word : phrase.split("\\s+"))
+				if (!haystack.contains(word)) return false;
+			return true;
+		}
+
+		// ----- Merged time and effort statistics (TP4 Curator epics) -----
+
+		/**
+		 * <p> Method: getEffortStatistics() </p>
+		 * @return the merged statistics, or null if a Curator has not merged any
+		 */
+		public EffortStatistics getEffortStatistics() { return effortStatistics; }
+
+		/**
+		 * <p> Method: hasEffortStatistics() </p>
+		 * @return true if a Curator has added merged statistics to this lesson
+		 */
+		public boolean hasEffortStatistics() { return effortStatistics != null; }
+
+		/**
+		 * <p> Method: setEffortStatistics(EffortStatistics stats) </p>
+		 *
+		 * <p> Description: Sets the merged statistics.  Only the Database class should call
+		 * this, when loading a lesson or after a Curator merges lessons. </p>
+		 *
+		 * @param stats	the statistics, or null to remove them
+		 */
+		public void setEffortStatistics(EffortStatistics stats) { this.effortStatistics = stats; }
+
+		/**
+		 * <p> Method: isStatisticsVisible() </p>
+		 * @return true if the Curator has made the merged statistics visible to the Contributor
+		 */
+		public boolean isStatisticsVisible() { return statisticsVisible; }
+
+		/**
+		 * <p> Method: setStatisticsVisible(boolean visible) </p>
+		 * @param visible	true to show the merged statistics to the Contributor
+		 */
+		public void setStatisticsVisible(boolean visible) { this.statisticsVisible = visible; }
+
+		/**
+		 * <p> Method: canContributorSeeStatistics() </p>
+		 *
+		 * <p> Description: The single rule the Contributor pages use: statistics are shown only
+		 * when they exist and the Curator has made them visible. </p>
+		 *
+		 * @return true if the Contributor may see the merged statistics
+		 */
+		public boolean canContributorSeeStatistics() {
+			return effortStatistics != null && statisticsVisible;
 		}
 	}

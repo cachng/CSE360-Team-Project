@@ -1,7 +1,9 @@
-/guiViewer/
-/hw3Tests/
-/module-info.class
+/curatorAI/
+/curatorTests/
+/entityClasses/
+/guiAdminHome/
+/guiCuratorHome/
+/guiMultipleRoleDispatch/
+/guiUserLogin/
+/guiUserUpdate/
 /roleTests/
-/staff/
-/staffAnalyticsTestbed/
-/guiRole2/

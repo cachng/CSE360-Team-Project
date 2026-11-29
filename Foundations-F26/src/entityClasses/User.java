@@ -28,7 +28,8 @@ public class User {
     private boolean adminRole;
     private boolean contributor;
     private boolean role2;
-    
+    private boolean curator;		// TP4 Curator role
+
     
     /*****
      * <p> Method: User() </p>
@@ -123,6 +124,27 @@ public class User {
     public void setRole2User(boolean role) {
     	this.role2=role;
     }
+
+
+    /*****
+     * <p> Method: void setCuratorRole(boolean role) </p>
+     *
+     * <p> Description: This setter defines the Curator role attribute (TP4).  A setter is used
+     * instead of another constructor parameter so the existing constructor calls do not change. </p>
+     *
+     * @param role is a boolean that specifies if this user is playing the Curator role.
+     */
+    public void setCuratorRole(boolean role) {
+    	this.curator = role;
+    }
+
+
+    /*****
+     * <p> Method: boolean getCuratorRole() </p>
+     *
+     * @return true if this user plays the Curator role
+     */
+    public boolean getCuratorRole() { return curator; }
 
     
     /*****
@@ -322,6 +344,7 @@ public class User {
     	if (adminRole) numRoles++;
     	if (contributor) numRoles++;
     	if (role2) numRoles++;
+    	if (curator) numRoles++;
     	return numRoles;
     }
 }

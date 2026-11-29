@@ -191,7 +191,8 @@ public class ViewRole2Home {
 		
 		if (list != null && list.getAll() != null) {
 			for (LessonsLearned l : list.getAll()) {
-				if(l.getTitle().contains(query) || l.getDescription().contains(query)){
+				// TP4: matchesSearch also looks at the Curator's search terms and ignores case
+				if(l.matchesSearch(query)){
 					int id = l.getId();
 					LessonEndorsement endorsement = endorsementService.getEndorsement(id);
 					String status = (endorsement != null && endorsement.isEndorsed()) ? "[ENDORSED]" : "";

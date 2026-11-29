@@ -143,6 +143,10 @@ public class ControllerGuiNewLessonsLearned {
 			guiRole2.ViewRole2Home.displayRole2Home(
 					ViewGuiNewLessonsLearned.theStage, ViewGuiNewLessonsLearned.theUser);
 			break;
+		case 4:
+			guiCuratorHome.ViewCuratorHome.displayCuratorHome(
+					ViewGuiNewLessonsLearned.theStage, ViewGuiNewLessonsLearned.theUser);
+			break;
 		default:
 			guiContributorHome.ViewContributorHome.displayContributorHome(
 					ViewGuiNewLessonsLearned.theStage, ViewGuiNewLessonsLearned.theUser);

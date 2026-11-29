@@ -10,9 +10,11 @@
 module FoundationsF26 {
 	requires javafx.controls;
 	requires java.sql;
+	requires java.net.http;		// TP4: Groq AI assistant for the Curator
 	requires javafx.graphics;
 	
 	opens applicationMain to javafx.graphics, javafx.fxml;
 	requires org.junit.jupiter.api;
+	requires org.junit.jupiter.params;	// hw3Tests.CoachingPromptTest uses parameterized tests
 	opens roleTests to org.junit.platform.commons;
 }

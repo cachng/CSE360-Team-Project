@@ -96,7 +96,8 @@ public class ControllerUserLogin {
     			theDatabase.getCurrentPreferredFirstName(), theDatabase.getCurrentEmailAddress(), 
     			theDatabase.getCurrentAdminRole(), 
     			theDatabase.getCurrentNewContributor(), theDatabase.getCurrentNewRole2());
-    	
+    	user.setCuratorRole(theDatabase.getCurrentCuratorRole());
+
     	// See which home page dispatch to use
 		int numberOfRoles = theDatabase.getNumberOfRoles(user);		
 		// System.out.println("*** The number of roles: "+ numberOfRoles);
@@ -118,6 +119,11 @@ public class ControllerUserLogin {
 				loginResult = theDatabase.loginRole2(user);
 				if (loginResult) {
 					guiRole2.ViewRole2Home.displayRole2Home(theStage, user);
+				}
+			} else if (user.getCuratorRole()) {
+				loginResult = theDatabase.loginCurator(user);
+				if (loginResult) {
+					guiCuratorHome.ViewCuratorHome.displayCuratorHome(theStage, user);
 				}
 				// Other roles
 			} else {

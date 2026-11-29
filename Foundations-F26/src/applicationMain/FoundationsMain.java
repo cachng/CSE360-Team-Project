@@ -89,7 +89,10 @@ public class FoundationsMain extends Application {
 
 	/**
 	 * Which role's home page is currently active?
-	 * Role 0 is the admin role number
+	 * 1 is Admin
+	 * 2 is Contributor
+	 * 3 is Role2 (Viewer / Staff reviewer)
+	 * 4 is Curator (TP4)
 	 */
 	public static int activeHomePage = 0;		
 	

@@ -269,8 +269,15 @@ public class ViewContributorHome {
 			LessonsLearnedList lessons = theDatabase.getLessonsByAuthor(theUser.getUserName());
 			for (LessonsLearned l : lessons.getAll()) {
 				// Keep "ID: n |" at the start; the Controller depends on this format
-				items.add("ID: " + l.getId() + " | [" + l.getCategory() + " - Mod " + l.getModule() + "] "
-						+ l.getTitle() + " (Hours: " + l.getHoursSpent() + ")");
+				String line = "ID: " + l.getId() + " | [" + l.getCategory() + " - Mod " + l.getModule() + "] "
+						+ l.getTitle() + " (Hours: " + l.getHoursSpent() + ")";
+				// TP4: show the Curator's locks, and the merged statistics only when the
+				// Curator has made them visible to the Contributor
+				if (l.isLessonLocked()) line += " [LOCKED by Curator]";
+				else if (l.isLocked()) line += " [Locked: " + l.describeLocks() + "]";
+				if (l.canContributorSeeStatistics())
+					line += " [Typical effort: " + l.getEffortStatistics().toShortString() + "]";
+				items.add(line);
 			}
 		}
 		if (items.isEmpty()) {

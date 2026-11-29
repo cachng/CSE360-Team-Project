@@ -15,6 +15,7 @@ import java.util.Map;
 import lessonsLearned.*;
 import entityClasses.CoachingPrompt;
 import entityClasses.CoachingPromptList;
+import entityClasses.EffortStatistics;
 import entityClasses.LessonsLearned;
 import entityClasses.LessonsLearnedList;
 import entityClasses.User;
@@ -74,7 +75,8 @@ public class Database {
 	private boolean currentAdminRole;
 	private boolean currentContributor;
 	private boolean currentNewRole2;
-	
+	private boolean currentCurator;
+
 	/** Number of days an invitation stays valid when no deadline is given (used by the GUI). */
 	public static final int DEFAULT_INVITATION_DAYS = 7;
 
@@ -148,6 +150,9 @@ public class Database {
 				+ "contributorRole BOOL DEFAULT FALSE, "
 				+ "newRole2 BOOL DEFAULT FALSE)";
 		statement.execute(userTable);
+
+		// TP4: Curator role.  Added with ALTER so databases created before TP4 still work.
+		statement.execute("ALTER TABLE userDB ADD COLUMN IF NOT EXISTS curatorRole BOOL DEFAULT FALSE");
 		
 		// Create the invitation codes table
 		String invitationCodesTable = "CREATE TABLE IF NOT EXISTS InvitationCodes ("
@@ -177,6 +182,24 @@ public class Database {
 	            + "hoursSpent DOUBLE DEFAULT 0, "
 	            + "effortNotes VARCHAR(2000))";
 	    statement.execute(lessonsTable);
+
+	    // TP4 Curator columns: search terms, whole-lesson lock, and merged time/effort
+	    // statistics with their visibility.  Added with ALTER so existing databases still work.
+	    String[] curatorColumns = {
+	    		"searchTerms VARCHAR(1000) DEFAULT ''",
+	    		"lessonLocked BOOL DEFAULT FALSE",
+	    		"statCount INT DEFAULT 0",
+	    		"statMeanHours DOUBLE DEFAULT 0",
+	    		"statMedianHours DOUBLE DEFAULT 0",
+	    		"statMinHours DOUBLE DEFAULT 0",
+	    		"statMaxHours DOUBLE DEFAULT 0",
+	    		"statStdDevHours DOUBLE DEFAULT 0",
+	    		"statSourceIds VARCHAR(500) DEFAULT ''",
+	    		"statEffortSummary VARCHAR(2000) DEFAULT ''",
+	    		"statsVisible BOOL DEFAULT FALSE"
+	    };
+	    for (String column : curatorColumns)
+	    	statement.execute("ALTER TABLE lessonsDB ADD COLUMN IF NOT EXISTS " + column);
 
 	    // Create the coaching prompts table (TP3: Staff Automated Feedback & AI Coaching Prompts).
 	    // "trigger" is an SQL keyword, so the columns carry a "prompt" prefix.
@@ -246,8 +269,8 @@ public class Database {
  */
 	public void register(User user) throws SQLException {
 		String insertUser = "INSERT INTO userDB (userName, password, firstName, middleName, "
-				+ "lastName, preferredFirstName, emailAddress, adminRole, contributorRole, newRole2) "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+				+ "lastName, preferredFirstName, emailAddress, adminRole, contributorRole, newRole2, "
+				+ "curatorRole) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 		try (PreparedStatement pstmt = connection.prepareStatement(insertUser)) {
 			currentUsername = user.getUserName();
 			pstmt.setString(1, currentUsername);
@@ -278,7 +301,10 @@ public class Database {
 			
 			currentNewRole2 = user.getNewRole2();
 			pstmt.setBoolean(10, currentNewRole2);
-			
+
+			currentCurator = user.getCuratorRole();
+			pstmt.setBoolean(11, currentCurator);
+
 			pstmt.executeUpdate();
 		}
 		
@@ -382,6 +408,31 @@ public boolean loginContributor(User user) {
 	
 	
 	/*******
+	 * <p> Method: boolean loginCurator(User user) </p>
+	 *
+	 * <p> Description: Check that a user with the specified username and password exists and
+	 * 		plays the Curator role (TP4). </p>
+	 *
+	 * @param user specifies the user that should be logged in playing the Curator role.
+	 *
+	 * @return true if the specified user has been logged in as a Curator else false.
+	 */
+	public boolean loginCurator(User user) {
+		String query = "SELECT * FROM userDB WHERE userName = ? AND password = ? AND "
+				+ "curatorRole = TRUE";
+		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+			pstmt.setString(1, user.getUserName());
+			pstmt.setString(2, user.getPassword());
+			ResultSet rs = pstmt.executeQuery();
+			return rs.next();
+		} catch  (SQLException e) {
+		       e.printStackTrace();
+		}
+		return false;
+	}
+
+
+	/*******
 	 * <p> Method: boolean doesUserExist(User user) </p>
 	 * 
 	 * <p> Description: Check to see that a user with the specified username is  in the table. </p>
@@ -426,6 +477,7 @@ public boolean loginContributor(User user) {
 		if (user.getAdminRole()) numberOfRoles++;
 		if (user.getContributor()) numberOfRoles++;
 		if (user.getNewRole2()) numberOfRoles++;
+		if (user.getCuratorRole()) numberOfRoles++;
 		return numberOfRoles;
 	}	
 
@@ -1018,6 +1070,7 @@ public boolean loginContributor(User user) {
 	    	currentAdminRole = rs.getBoolean(9);
 	    	currentContributor = rs.getBoolean(10);
 	    	currentNewRole2 = rs.getBoolean(11);
+	    	currentCurator = rs.getBoolean("curatorRole");
 			return true;
 	    } catch (SQLException e) {
 			return false;
@@ -1075,6 +1128,18 @@ public boolean loginContributor(User user) {
 	            pstmt.executeUpdate();
 	            if (value.compareTo("true") == 0) currentNewRole2 = true;
 	            else currentNewRole2 = false;
+	            return true;
+	        } catch (SQLException e) {
+	            return false;
+	        }
+	    }
+	    else if (role.compareTo("Curator") == 0) {
+	        String query = "UPDATE userDB SET curatorRole = ? WHERE username = ?";
+	        try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+	            pstmt.setString(1, value);
+	            pstmt.setString(2, username);
+	            pstmt.executeUpdate();
+	            currentCurator = value.compareTo("true") == 0;
 	            return true;
 	        } catch (SQLException e) {
 	            return false;
@@ -1193,6 +1258,16 @@ public boolean loginContributor(User user) {
 	 *  
 	 */
 	public boolean getCurrentNewRole2() { return currentNewRole2;};
+
+
+	/*******
+	 * <p> Method: boolean getCurrentCuratorRole() </p>
+	 *
+	 * <p> Description: Get the current user's Curator role attribute (TP4).</p>
+	 *
+	 * @return true if this user plays the Curator role, else false
+	 */
+	public boolean getCurrentCuratorRole() { return currentCurator;};
 
 	/*******
 	 * <p> Method: String createLesson(LessonsLearned lesson) </p>
@@ -1338,8 +1413,9 @@ public boolean loginContributor(User user) {
 	 */
 	public String checkAccess(int id, String actingUser, String actingRole) {
 		if (!LessonsLearned.ROLE_ADMIN.equals(actingRole)
-				&& !LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole))
-			return "Role '" + actingRole + "' cannot manage lessons. Use Admin or Contributor.";
+				&& !LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)
+				&& !LessonsLearned.ROLE_CURATOR.equals(actingRole))
+			return "Role '" + actingRole + "' cannot manage lessons. Use Admin, Contributor, or Curator.";
 		LessonsLearned stored = getLesson(id);
 		if (stored == null) return "No lesson exists with id " + id + ".";
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)
@@ -1376,7 +1452,8 @@ public boolean loginContributor(User user) {
 	 * @return the LessonsLists of the user
 	 */
 	public LessonsLearnedList getLessonsForUser(String actingUser, String actingRole) {
-		if (LessonsLearned.ROLE_ADMIN.equals(actingRole)) return getAllLessons();
+		if (LessonsLearned.ROLE_ADMIN.equals(actingRole)
+				|| LessonsLearned.ROLE_CURATOR.equals(actingRole)) return getAllLessons();
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)) return getLessonsByAuthor(actingUser);
 		return new LessonsLearnedList();
 	}
@@ -1406,6 +1483,8 @@ public boolean loginContributor(User user) {
 		String locks = stored.getLockedFields();		// contributors keep the stored locks
 		
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)) {
+			if (stored.isLessonLocked())
+				return "This lesson has been locked by a Curator and cannot be edited.";
 			if (stored.isFieldLocked("title") && !stored.getTitle().equals(lesson.getTitle()))
 				return "The title is locked and cannot be edited.";
 			if (stored.isFieldLocked("description")
@@ -1416,7 +1495,7 @@ public boolean loginContributor(User user) {
 			if (stored.isFieldLocked("module") && stored.getModule() != lesson.getModule())
 				return "The module is locked and cannot be edited.";
 		} else {
-			locks = lesson.getLockedFields();			// only Admin can change locks
+			locks = lesson.getLockedFields();			// only Admin or Curator can change locks
 		}
 		
 		lesson.touch();
@@ -1454,6 +1533,8 @@ public boolean loginContributor(User user) {
 		String error = checkAccess(id, actingUser, actingRole);
 		if (!error.isEmpty()) return error;
 		LessonsLearned stored = getLesson(id);
+		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole) && stored.isLessonLocked())
+			return "This lesson has been locked by a Curator and cannot be deleted.";
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole) && stored.isLocked())
 			return "This lesson has locked fields (" + stored.getLockedFields()
 					+ ") and cannot be deleted.";
@@ -1491,6 +1572,8 @@ public boolean loginContributor(User user) {
 			String what, String how, double hours, String effort) {
 		String error = checkAccess(id, actingUser, actingRole);
 		if (!error.isEmpty()) return error;
+		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole) && getLesson(id).isLessonLocked())
+			return "This lesson has been locked by a Curator and cannot be changed.";
 		error = LessonsLearned.validateExperience(what, how, hours, effort);
 		if (!error.isEmpty()) return error;
 		
@@ -1552,7 +1635,221 @@ public boolean loginContributor(User user) {
 		if (what != null)
 			lesson.setExperience(what, rs.getString("howItWasDone"),
 					rs.getDouble("hoursSpent"), rs.getString("effortNotes"));
+
+		// TP4 Curator columns
+		String terms = rs.getString("searchTerms");
+		if (terms != null) lesson.setSearchTerms(terms);
+		lesson.setLessonLocked(rs.getBoolean("lessonLocked"));
+		if (rs.getInt("statCount") > 0)
+			lesson.setEffortStatistics(new EffortStatistics(rs.getInt("statCount"),
+					rs.getDouble("statMeanHours"), rs.getDouble("statMedianHours"),
+					rs.getDouble("statMinHours"), rs.getDouble("statMaxHours"),
+					rs.getDouble("statStdDevHours"), rs.getString("statSourceIds"),
+					rs.getString("statEffortSummary")));
+		lesson.setStatisticsVisible(rs.getBoolean("statsVisible"));
 		return lesson;
+	}
+
+	/*-********************************************************************************************
+
+	Curator operations (TP4 Curator epics).  Each one is allowed only for the Curator role (or
+	Admin, who may do anything), and returns "" on success or a helpful error message.
+
+	*/
+
+	/*******
+	 * <p> Method: String checkCurator(String actingRole) </p>
+	 *
+	 * <p> Description: The single rule for the Curator operations: only a Curator or an Admin
+	 * 		may perform them.  A Contributor in particular can never change locks, search terms,
+	 * 		or the visibility of statistics.</p>
+	 *
+	 * @param actingRole the role of the user acting on the lesson
+	 *
+	 * @return "" if allowed, else an error message.
+	 */
+	private String checkCurator(String actingRole) {
+		if (LessonsLearned.ROLE_CURATOR.equals(actingRole)
+				|| LessonsLearned.ROLE_ADMIN.equals(actingRole)) return "";
+		return "Only a Curator can perform this action.";
+	}
+
+
+	/*******
+	 * <p> Method: String updateSearchTerms(int id, String terms, String actingUser,
+	 * 		String actingRole) </p>
+	 *
+	 * <p> Description: Save the search terms a Curator built (with AI help) for a lesson, so
+	 * 		users can find it with words that are not in its title or description.  Allowed even
+	 * 		when the lesson is locked, because locks protect the Contributor's content and the
+	 * 		search terms belong to the Curator.</p>
+	 *
+	 * @param id of the lesson
+	 * @param terms comma-separated search terms; "" removes them
+	 * @param actingUser the user acting on the lesson
+	 * @param actingRole the role of the user acting on the lesson
+	 *
+	 * @return "" on success, else a helpful error message.
+	 */
+	public String updateSearchTerms(int id, String terms, String actingUser, String actingRole) {
+		String error = checkCurator(actingRole);
+		if (error.isEmpty()) error = checkAccess(id, actingUser, actingRole);
+		if (error.isEmpty()) error = LessonsLearned.validateSearchTerms(terms);
+		if (!error.isEmpty()) return error;
+		return runLessonUpdate("UPDATE lessonsDB SET searchTerms = ? WHERE id = ?",
+				"saving the search terms", LessonsLearned.normalizeSearchTerms(terms), id);
+	}
+
+
+	/*******
+	 * <p> Method: String setLessonLocks(int id, boolean lockEntireLesson, String lockedFields,
+	 * 		String actingUser, String actingRole) </p>
+	 *
+	 * <p> Description: Lock the entire lesson and/or specific fields so the Contributor cannot
+	 * 		change them or delete the lesson.  Passing false and "" unlocks everything.</p>
+	 *
+	 * @param id of the lesson
+	 * @param lockEntireLesson true to lock the whole lesson
+	 * @param lockedFields comma-separated names from LessonsLearned.LOCKABLE_FIELDS
+	 * @param actingUser the user acting on the lesson
+	 * @param actingRole the role of the user acting on the lesson
+	 *
+	 * @return "" on success, else a helpful error message.
+	 */
+	public String setLessonLocks(int id, boolean lockEntireLesson, String lockedFields,
+			String actingUser, String actingRole) {
+		String error = checkCurator(actingRole);
+		if (error.isEmpty()) error = checkAccess(id, actingUser, actingRole);
+		if (error.isEmpty()) error = LessonsLearned.validateLockedFields(lockedFields);
+		if (!error.isEmpty()) return error;
+
+		// Reuse the entity's normalization so the stored text matches isFieldLocked()
+		LessonsLearned normalized = new LessonsLearned();
+		normalized.setLockedFields(lockedFields);
+
+		String update = "UPDATE lessonsDB SET lessonLocked = ?, lockedFields = ? WHERE id = ?";
+		try (PreparedStatement pstmt = connection.prepareStatement(update)) {
+			pstmt.setBoolean(1, lockEntireLesson);
+			pstmt.setString(2, normalized.getLockedFields());
+			pstmt.setInt(3, id);
+			pstmt.executeUpdate();
+			return "";
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return "Database error while saving the locks: " + e.getMessage();
+		}
+	}
+
+
+	/*******
+	 * <p> Method: String mergeEffortStatistics(List&lt;Integer&gt; ids, boolean visible,
+	 * 		String actingUser, String actingRole) </p>
+	 *
+	 * <p> Description: Merge the time and effort data of two or more lessons into statistics
+	 * 		(count, mean, median, range, standard deviation, combined effort notes) and store them
+	 * 		on every one of those lessons, so whichever lesson a future user opens shows the
+	 * 		combined picture.  The visible flag decides whether the Contributors can see them.</p>
+	 *
+	 * @param ids the ids of the lessons to merge
+	 * @param visible true to make the statistics visible to the Contributors
+	 * @param actingUser the user acting on the lessons
+	 * @param actingRole the role of the user acting on the lessons
+	 *
+	 * @return "" on success, else a helpful error message.
+	 */
+	public String mergeEffortStatistics(List<Integer> ids, boolean visible,
+			String actingUser, String actingRole) {
+		String error = checkCurator(actingRole);
+		if (!error.isEmpty()) return error;
+		if (ids == null) return "Select at least " + EffortStatistics.MIN_LESSONS_TO_MERGE
+				+ " lessons to merge.";
+
+		List<LessonsLearned> lessons = new ArrayList<>();
+		for (int id : ids) {
+			error = checkAccess(id, actingUser, actingRole);
+			if (!error.isEmpty()) return error;
+			lessons.add(getLesson(id));
+		}
+		error = EffortStatistics.validateMerge(lessons);
+		if (!error.isEmpty()) return error;
+		EffortStatistics stats = EffortStatistics.merge(lessons);
+
+		String update = "UPDATE lessonsDB SET statCount = ?, statMeanHours = ?, "
+				+ "statMedianHours = ?, statMinHours = ?, statMaxHours = ?, statStdDevHours = ?, "
+				+ "statSourceIds = ?, statEffortSummary = ?, statsVisible = ? WHERE id = ?";
+		try (PreparedStatement pstmt = connection.prepareStatement(update)) {
+			for (int id : ids) {
+				pstmt.setInt(1, stats.getCount());
+				pstmt.setDouble(2, stats.getMeanHours());
+				pstmt.setDouble(3, stats.getMedianHours());
+				pstmt.setDouble(4, stats.getMinHours());
+				pstmt.setDouble(5, stats.getMaxHours());
+				pstmt.setDouble(6, stats.getStdDevHours());
+				pstmt.setString(7, stats.getSourceIds());
+				pstmt.setString(8, stats.getEffortSummary());
+				pstmt.setBoolean(9, visible);
+				pstmt.setInt(10, id);
+				pstmt.addBatch();
+			}
+			pstmt.executeBatch();
+			return "";
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return "Database error while saving the merged statistics: " + e.getMessage();
+		}
+	}
+
+
+	/*******
+	 * <p> Method: String setStatisticsVisible(int id, boolean visible, String actingUser,
+	 * 		String actingRole) </p>
+	 *
+	 * <p> Description: Show or hide a lesson's merged time and effort statistics from its
+	 * 		Contributor.</p>
+	 *
+	 * @param id of the lesson
+	 * @param visible true to show the statistics to the Contributor, false to hide them
+	 * @param actingUser the user acting on the lesson
+	 * @param actingRole the role of the user acting on the lesson
+	 *
+	 * @return "" on success, else a helpful error message.
+	 */
+	public String setStatisticsVisible(int id, boolean visible, String actingUser,
+			String actingRole) {
+		String error = checkCurator(actingRole);
+		if (error.isEmpty()) error = checkAccess(id, actingUser, actingRole);
+		if (!error.isEmpty()) return error;
+		if (!getLesson(id).hasEffortStatistics())
+			return "Lesson ID " + id + " has no merged statistics yet. Merge it with other "
+					+ "lessons first.";
+		String update = "UPDATE lessonsDB SET statsVisible = ? WHERE id = ?";
+		try (PreparedStatement pstmt = connection.prepareStatement(update)) {
+			pstmt.setBoolean(1, visible);
+			pstmt.setInt(2, id);
+			pstmt.executeUpdate();
+			return "";
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return "Database error while changing the visibility: " + e.getMessage();
+		}
+	}
+
+
+	/*******
+	 * <p> Method: String runLessonUpdate(String sql, String what, String value, int id) </p>
+	 *
+	 * <p> Description: Shared helper for single-text-column updates of one lesson.</p>
+	 */
+	private String runLessonUpdate(String sql, String what, String value, int id) {
+		try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+			pstmt.setString(1, value);
+			pstmt.setInt(2, id);
+			pstmt.executeUpdate();
+			return "";
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return "Database error while " + what + ": " + e.getMessage();
+		}
 	}
 	
 	/*-********************************************************************************************

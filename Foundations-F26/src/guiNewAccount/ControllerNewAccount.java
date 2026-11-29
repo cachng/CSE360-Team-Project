@@ -125,6 +125,10 @@ public class ControllerNewAccount {
 		} else if (ViewNewAccount.theRole.compareTo("Role2") == 0) {
 		    roleCode = 3;
 		    user = new User(username, password, "", "", "", "", "", false, false, true);
+		} else if (ViewNewAccount.theRole.compareTo("Curator") == 0) {
+		    roleCode = 4;
+		    user = new User(username, password, "", "", "", "", "", false, false, false);
+		    user.setCuratorRole(true);
 		}
 			
 			// Unlike the FirstAdmin, we know the email address, so set that into the user as well.
