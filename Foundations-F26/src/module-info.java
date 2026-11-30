@@ -17,4 +17,5 @@ module FoundationsF26 {
 	requires org.junit.jupiter.api;
 	requires org.junit.jupiter.params;	// hw3Tests.CoachingPromptTest uses parameterized tests
 	opens roleTests to org.junit.platform.commons;
+	opens tp3Tests to org.junit.platform.commons;	// TP3 coaching prompts and participation tests
 }
