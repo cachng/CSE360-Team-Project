@@ -33,7 +33,7 @@ import entityClasses.User;
  * and provides numerous special supporting methods.
  * </p>
  * 
- * <p> Copyright: Lynn Robert Carter lol © 2025 </p>
+ * <p> Copyright: Lynn Robert Carter © 2025 </p>
  * 
  * @author Lynn Robert Carter
  * 
@@ -157,6 +157,9 @@ public class Database {
 
 		// TP4: Curator role.  Added with ALTER so databases created before TP4 still work.
 		statement.execute("ALTER TABLE userDB ADD COLUMN IF NOT EXISTS curatorRole BOOL DEFAULT FALSE");
+
+		// Databases made before the Contributor rename call this column newRole1.
+		statement.execute("ALTER TABLE userDB ALTER COLUMN IF EXISTS newRole1 RENAME TO contributorRole");
 		
 		// Create the invitation codes table
 		String invitationCodesTable = "CREATE TABLE IF NOT EXISTS InvitationCodes ("
@@ -190,7 +193,13 @@ public class Database {
 	    // A database made before lessons had locking and experience has a lessonsDB without those
 	    // columns, and CREATE TABLE IF NOT EXISTS leaves that old table as it is.  Add any missing
 	    // column so the read path does not fail on every row (TP3 fix for HW3 defect D3).
+	    // The first lessons table called the description "body".
+	    statement.execute("ALTER TABLE lessonsDB ALTER COLUMN IF EXISTS body RENAME TO description");
 	    String[] lessonUpgrades = {
+	            "description VARCHAR(2000)",
+	            "moduleNumber INT",
+	            "dateCreated VARCHAR(30)",
+	            "dateUpdated VARCHAR(30)",
 	            "lockedFields VARCHAR(200) DEFAULT ''",
 	            "whatWasDone VARCHAR(2000)",
 	            "howItWasDone VARCHAR(2000)",
