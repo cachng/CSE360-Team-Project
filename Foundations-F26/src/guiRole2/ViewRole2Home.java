@@ -55,6 +55,9 @@ public class ViewRole2Home {
 	protected static Label label_PageTitle = new Label("Viewer & Reviewer Home Page");
 	protected static Label label_UserDetails = new Label();
 	protected static Button button_UpdateThisUser = new Button("Account Update");
+	// TP3 staff pages: Coaching Prompts (S1-S6) and Participation (S8, S9)
+	protected static Button button_CoachingPrompts = new Button("Coaching Prompts");
+	protected static Button button_Participation = new Button("Participation");
 	protected static Line line_Separator1 = new Line(20, 95, width - 20, 95);
 	
 	// ----- GUI Area 2: Action Buttons & Lesson Displays -----
@@ -114,6 +117,12 @@ public class ViewRole2Home {
 		
 		setupButtonUI(button_UpdateThisUser, "Dialog", 16, 170, Pos.CENTER, width - 190, 48);
 		button_UpdateThisUser.setOnAction((_) -> { ControllerRole2Home.performUpdate(); });
+
+		setupButtonUI(button_CoachingPrompts, "Dialog", 16, 170, Pos.CENTER, width - 550, 48);
+		button_CoachingPrompts.setOnAction((_) -> { ControllerRole2Home.performCoachingPrompts(); });
+
+		setupButtonUI(button_Participation, "Dialog", 16, 170, Pos.CENTER, width - 370, 48);
+		button_Participation.setOnAction((_) -> { ControllerRole2Home.performParticipation(); });
 		
 		// Area 2: Action buttons across the top of Area 2
 		setupButtonUI(button_ViewDetails, "Dialog", 14, 170, Pos.CENTER, 20, 110);
@@ -165,7 +174,8 @@ public class ViewRole2Home {
 		
 		// Adding all widgets to the window pane
 		theRootPane.getChildren().addAll(
-				label_PageTitle, label_UserDetails, button_UpdateThisUser, line_Separator1,
+				label_PageTitle, label_UserDetails, button_UpdateThisUser,
+				button_CoachingPrompts, button_Participation, line_Separator1,
 				button_ViewDetails, button_EndorseLesson, button_RevokeEndorsement, button_RefreshList,
 				text_Search, button_Search, 
 				label_LessonsList, listView_Lessons,

@@ -6,7 +6,9 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.time.LocalDateTime;
 
@@ -16,6 +18,8 @@ import lessonsLearned.*;
 import entityClasses.CoachingPrompt;
 import entityClasses.CoachingPromptList;
 import entityClasses.EffortStatistics;
+import entityClasses.EngagementReport;
+import entityClasses.ParticipationReport;
 import entityClasses.LessonsLearned;
 import entityClasses.LessonsLearnedList;
 import entityClasses.User;
@@ -153,6 +157,9 @@ public class Database {
 
 		// TP4: Curator role.  Added with ALTER so databases created before TP4 still work.
 		statement.execute("ALTER TABLE userDB ADD COLUMN IF NOT EXISTS curatorRole BOOL DEFAULT FALSE");
+
+		// Databases made before the Contributor rename call this column newRole1.
+		statement.execute("ALTER TABLE userDB ALTER COLUMN IF EXISTS newRole1 RENAME TO contributorRole");
 		
 		// Create the invitation codes table
 		String invitationCodesTable = "CREATE TABLE IF NOT EXISTS InvitationCodes ("
@@ -183,6 +190,24 @@ public class Database {
 	            + "effortNotes VARCHAR(2000))";
 	    statement.execute(lessonsTable);
 
+	    // A database made before lessons had locking and experience has a lessonsDB without those
+	    // columns, and CREATE TABLE IF NOT EXISTS leaves that old table as it is.  Add any missing
+	    // column so the read path does not fail on every row (TP3 fix for HW3 defect D3).
+	    // The first lessons table called the description "body".
+	    statement.execute("ALTER TABLE lessonsDB ALTER COLUMN IF EXISTS body RENAME TO description");
+	    String[] lessonUpgrades = {
+	            "description VARCHAR(2000)",
+	            "moduleNumber INT",
+	            "dateCreated VARCHAR(30)",
+	            "dateUpdated VARCHAR(30)",
+	            "lockedFields VARCHAR(200) DEFAULT ''",
+	            "whatWasDone VARCHAR(2000)",
+	            "howItWasDone VARCHAR(2000)",
+	            "hoursSpent DOUBLE DEFAULT 0",
+	            "effortNotes VARCHAR(2000)" };
+	    for (String column : lessonUpgrades)
+	        statement.execute("ALTER TABLE lessonsDB ADD COLUMN IF NOT EXISTS " + column);
+
 	    // TP4 Curator columns: search terms, whole-lesson lock, and merged time/effort
 	    // statistics with their visibility.  Added with ALTER so existing databases still work.
 	    String[] curatorColumns = {
@@ -212,6 +237,15 @@ public class Database {
 	            + "enabled BOOL DEFAULT TRUE, "
 	            + "updatedBy VARCHAR(255))";
 	    statement.execute(promptsTable);
+
+	    // TP3: modules and lessons that staff have looked at on the No Engagement page.
+	    String reviewsTable = "CREATE TABLE IF NOT EXISTS engagementReviewsDB ("
+	            + "itemKind VARCHAR(10), "
+	            + "itemKey VARCHAR(20), "
+	            + "reviewedBy VARCHAR(255), "
+	            + "reviewedAt VARCHAR(30), "
+	            + "PRIMARY KEY (itemKind, itemKey))";
+	    statement.execute(reviewsTable);
 	}
 
 
@@ -1328,10 +1362,31 @@ public boolean loginContributor(User user) {
 			pstmt.setInt(1, id);
 			ResultSet rs = pstmt.executeQuery();
 			if (rs.next()) return buildLesson(rs);
-		} catch (SQLException e) {
-			e.printStackTrace();
+		} catch (SQLException | RuntimeException e) {
+			// A damaged row is reported as "not readable" instead of crashing the caller (D2).
+			System.err.println("Lesson " + id + " could not be read: " + e.getMessage());
 		}
 		return null;
+	}
+
+
+	/*******
+	 * <p> Method: boolean lessonRowExists(int id) </p>
+	 *
+	 * <p> Description: Whether a row with this id is stored, whatever is in it.  getLesson
+	 * 		returns null for a damaged row, so this is how the access checks tell "no such lesson"
+	 * 		apart from "the lesson is there but cannot be read".</p>
+	 */
+	private boolean lessonRowExists(int id) {
+		try (PreparedStatement pstmt = connection.prepareStatement(
+				"SELECT COUNT(*) FROM lessonsDB WHERE id = ?")) {
+			pstmt.setInt(1, id);
+			ResultSet rs = pstmt.executeQuery();
+			return rs.next() && rs.getInt(1) > 0;
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return false;
+		}
 	}
 
 	
@@ -1417,6 +1472,8 @@ public boolean loginContributor(User user) {
 				&& !LessonsLearned.ROLE_CURATOR.equals(actingRole))
 			return "Role '" + actingRole + "' cannot manage lessons. Use Admin, Contributor, or Curator.";
 		LessonsLearned stored = getLesson(id);
+		if (stored == null && lessonRowExists(id))
+			return "Lesson " + id + " cannot be read because its stored data is damaged.";
 		if (stored == null) return "No lesson exists with id " + id + ".";
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)
 				&& !stored.getAuthor().equals(actingUser))
@@ -1530,7 +1587,10 @@ public boolean loginContributor(User user) {
 	 * @return an empty string on success, else a helpful error message.
 	 */
 	public String deleteLesson(int id, String actingUser, String actingRole) {
-		String error = checkAccess(id, actingUser, actingRole);
+		// Admin can still remove a damaged row, so the database can be cleaned up from the app.
+		boolean adminRemovingDamagedRow = LessonsLearned.ROLE_ADMIN.equals(actingRole)
+				&& lessonRowExists(id) && getLesson(id) == null;
+		String error = adminRemovingDamagedRow ? "" : checkAccess(id, actingUser, actingRole);
 		if (!error.isEmpty()) return error;
 		LessonsLearned stored = getLesson(id);
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole) && stored.isLessonLocked())
@@ -1606,7 +1666,16 @@ public boolean loginContributor(User user) {
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 			if (parameter != null) pstmt.setString(1, parameter);
 			ResultSet rs = pstmt.executeQuery();
-			while (rs.next()) result.add(buildLesson(rs));
+			while (rs.next()) {
+				// The catch is inside the loop so one bad row cannot hide every other lesson (D1).
+				try {
+					result.add(buildLesson(rs));
+				} catch (RuntimeException e) {
+					result.addSkipped(rs.getString("author"));
+					System.err.println("Skipped damaged lesson " + rs.getInt("id") + ": "
+							+ e.getMessage());
+				}
+			}
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
@@ -1625,7 +1694,7 @@ public boolean loginContributor(User user) {
 		lesson.setTitle(rs.getString("title"));
 		lesson.setDescription(rs.getString("description"));
 		lesson.setAuthor(rs.getString("author"));
-		lesson.setCategory(LessonsLearned.Category.valueOf(rs.getString("category")));
+		lesson.setCategory(parsePromptEnum(LessonsLearned.Category.class, rs.getString("category")));
 		lesson.setModule(rs.getInt("moduleNumber"));
 		lesson.setDateCreated(rs.getString("dateCreated"));
 		lesson.setDateUpdated(rs.getString("dateUpdated"));
@@ -2147,6 +2216,138 @@ public boolean loginContributor(User user) {
 		// IllegalArgumentException as any other bad value so callers handle one kind of error.
 		if (text == null) throw new IllegalArgumentException("Missing " + type.getSimpleName() + ".");
 		return Enum.valueOf(type, text);
+	}
+
+
+	/*-********************************************************************************************
+
+	Participation and engagement (TP3 user stories S8 and S9)
+
+	*/
+
+	/*******
+	 * <p> Method: List&lt;String&gt; getContributorUsernames() </p>
+	 *
+	 * <p> Description: Every user who has the Contributor role, in username order.</p>
+	 *
+	 * @return the usernames, possibly empty, never null
+	 */
+	public List<String> getContributorUsernames() {
+		List<String> names = new ArrayList<>();
+		try (PreparedStatement pstmt = connection.prepareStatement(
+				"SELECT userName FROM userDB WHERE contributorRole = TRUE ORDER BY userName")) {
+			ResultSet rs = pstmt.executeQuery();
+			while (rs.next()) names.add(rs.getString("userName"));
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+		return names;
+	}
+
+
+	/*******
+	 * <p> Method: ParticipationReport getParticipationReport(String actingRole) </p>
+	 *
+	 * <p> Description: S8.  One row per contributor, for staff only.  Anyone else gets an empty
+	 * 		report carrying ParticipationReport.STAFF_ONLY, and nothing is read.</p>
+	 *
+	 * @param actingRole is the role of the user asking
+	 *
+	 * @return the report, never null
+	 */
+	public ParticipationReport getParticipationReport(String actingRole) {
+		if (!CoachingPrompt.isStaff(actingRole))
+			return ParticipationReport.refused(ParticipationReport.STAFF_ONLY);
+		return ParticipationReport.build(getContributorUsernames(), getAllLessons());
+	}
+
+
+	/*******
+	 * <p> Method: EngagementReport getEngagementReport(String actingRole, LocalDateTime now) </p>
+	 *
+	 * <p> Description: S9.  The modules and lessons with no activity in the last
+	 * 		EngagementReport.WINDOW_DAYS days, for staff only.</p>
+	 *
+	 * @param actingRole is the role of the user asking
+	 * @param now is the current time (a parameter so tests can fix it)
+	 *
+	 * @return the report, never null
+	 */
+	public EngagementReport getEngagementReport(String actingRole, LocalDateTime now) {
+		if (!CoachingPrompt.isStaff(actingRole))
+			return EngagementReport.refused(EngagementReport.STAFF_ONLY);
+		return EngagementReport.build(getAllLessons(), getReviewedKeys(), now);
+	}
+
+
+	/*******
+	 * <p> Method: String markReviewed(EngagementReport.Kind kind, int number, String actingUser, String actingRole) </p>
+	 *
+	 * <p> Description: S9.  Record that staff have looked at a flagged module or lesson.  The
+	 * 		item stays on the list, marked Reviewed.  Marking it twice is not an error.</p>
+	 *
+	 * @param kind is MODULE or LESSON
+	 * @param number is the module number or lesson id
+	 * @param actingUser is the staff member's username
+	 * @param actingRole is the role of the acting user
+	 *
+	 * @return an empty string on success, else a helpful error message.
+	 */
+	public String markReviewed(EngagementReport.Kind kind, int number, String actingUser,
+			String actingRole) {
+		if (!CoachingPrompt.isStaff(actingRole)) return EngagementReport.STAFF_ONLY;
+		if (kind == null) return "Choose a module or a lesson to mark reviewed.";
+		if (kind == EngagementReport.Kind.MODULE
+				&& !LessonsLearned.validateModule(number).isEmpty())
+			return LessonsLearned.validateModule(number);
+		if (kind == EngagementReport.Kind.LESSON && !lessonRowExists(number))
+			return "No lesson exists with id " + number + ".";
+		String merge = "MERGE INTO engagementReviewsDB (itemKind, itemKey, reviewedBy, reviewedAt) "
+				+ "KEY (itemKind, itemKey) VALUES (?, ?, ?, ?)";
+		try (PreparedStatement pstmt = connection.prepareStatement(merge)) {
+			pstmt.setString(1, kind.name());
+			pstmt.setString(2, String.valueOf(number));
+			pstmt.setString(3, actingUser);
+			pstmt.setString(4, java.time.LocalDateTime.now().withNano(0).toString());
+			pstmt.executeUpdate();
+			return "";
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return "Database error while marking the item reviewed: " + e.getMessage();
+		}
+	}
+
+
+	/*******
+	 * <p> Method: LessonsLearnedList getLessonsInModule(int module, String actingRole) </p>
+	 *
+	 * <p> Description: S9 "Open" on a flagged module: the lessons in it, for staff only.</p>
+	 *
+	 * @param module is the module number
+	 * @param actingRole is the role of the user asking
+	 *
+	 * @return the lessons, possibly empty, never null
+	 */
+	public LessonsLearnedList getLessonsInModule(int module, String actingRole) {
+		LessonsLearnedList result = new LessonsLearnedList();
+		if (!CoachingPrompt.isStaff(actingRole)) return result;
+		for (LessonsLearned l : getAllLessons().getAll())
+			if (l.getModule() == module) result.add(l);
+		return result;
+	}
+
+
+	/** The keys (EngagementReport.keyOf) of every item staff have marked reviewed. */
+	private Set<String> getReviewedKeys() {
+		Set<String> keys = new HashSet<>();
+		try (PreparedStatement pstmt = connection.prepareStatement(
+				"SELECT itemKind, itemKey FROM engagementReviewsDB")) {
+			ResultSet rs = pstmt.executeQuery();
+			while (rs.next()) keys.add(rs.getString("itemKind") + ":" + rs.getString("itemKey"));
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+		return keys;
 	}
 
 	/*******

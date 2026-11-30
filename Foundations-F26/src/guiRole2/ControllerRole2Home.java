@@ -59,6 +59,28 @@ public class ControllerRole2Home {
 	}
 
 	/**********
+	 * <p> Method: performCoachingPrompts() </p>
+	 *
+	 * <p> Description: TP3 S1-S6.  Open the staff Coaching Prompts page.  Return comes back
+	 * here.</p>
+	 */
+	protected static void performCoachingPrompts() {
+		guiCoachingPrompts.ViewCoachingPrompts.displayCoachingPrompts(ViewRole2Home.theStage,
+				ViewRole2Home.theUser);
+	}
+
+	/**********
+	 * <p> Method: performParticipation() </p>
+	 *
+	 * <p> Description: TP3 S8, S9.  Open the staff Participation page.  Return comes back
+	 * here.</p>
+	 */
+	protected static void performParticipation() {
+		guiParticipation.ViewParticipation.displayParticipation(ViewRole2Home.theStage,
+				ViewRole2Home.theUser);
+	}
+
+	/**********
 	 * <p> Method: performLogout() </p>
 	 * 
 	 * <p> Description: This method logs out the current user and proceeds to the normal login
