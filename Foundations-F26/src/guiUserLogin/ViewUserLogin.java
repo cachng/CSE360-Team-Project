@@ -3,11 +3,11 @@ package guiUserLogin;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.layout.Pane;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
@@ -15,15 +15,15 @@ import javafx.stage.Stage;
 
 /*******
  * <p> Title: ViewUserLogin Class. </p>
- *
+ * 
  * <p> Description: The Java/FX-based System Startup Page.</p>
- *
+ * 
  * <p> Copyright: Lynn Robert Carter © 2025 </p>
- *
+ * 
  * @author Lynn Robert Carter
- *
+ * 
  * @version 1.00		2025-04-20 Initial version
- *
+ *  
  */
 
 public class ViewUserLogin {
@@ -43,7 +43,7 @@ public class ViewUserLogin {
 
 	// This set is for all subsequent starts of the system
 	private static Label label_OperationalStartTitle = new Label("Log In or Invited User Account Setup ");
-	private static Label label_LogInInsrtuctions = new Label("Enter your user name and password and "+
+	private static Label label_LogInInsrtuctions = new Label("Enter your user name and password and "+	
 			"then click on the LogIn button");
 	protected static Alert alertUsernamePasswordError = new Alert(AlertType.INFORMATION);
 
@@ -51,22 +51,22 @@ public class ViewUserLogin {
 	//	private User user;
 	protected static TextField text_Username = new TextField();
 	protected static PasswordField text_Password = new PasswordField();
-	private static Button button_Login = new Button("Log In");
+	private static Button button_Login = new Button("Log In");	
 
-	private static Label label_AccountSetupInsrtuctions = new Label("No account? "+
+	private static Label label_AccountSetupInsrtuctions = new Label("No account? "+	
 			"Enter your invitation code and click on the Account Setup button");
 	private static TextField text_Invitation = new TextField();
 	private static Button button_SetupAccount = new Button("Setup Account");
 
 	private static Button button_Quit = new Button("Quit");
 
-	private static Stage theStage;
+	private static Stage theStage;	
 	private static Pane theRootPane;
-
+	
 	/**
 	 * The scene for the User login
 	 */
-	public static Scene theUserLoginScene = null;
+	public static Scene theUserLoginScene = null;	
 
 
 	private static ViewUserLogin theView = null;	//	private static guiUserLogin.ControllerUserLogin theController;
@@ -80,46 +80,43 @@ public class ViewUserLogin {
 
 	/**
 	 * Displays the User login GUI.
-	 *
+	 * 
 	 * @param ps stage for user login's GUI
 	 */
 	public static void displayUserLogin(Stage ps) {
-
+		
 		// Establish the references to the GUI. There is no current user yet.
 		theStage = ps;
-
+		
 		// If not yet established, populate the static aspects of the GUI
-		if (theView == null) {
-			theView = new ViewUserLogin();
-		}
-
+		if (theView == null) theView = new ViewUserLogin();
+		
 		// Populate the dynamic aspects of the GUI with the data from the user and the current
-		// state of the system.
+		// state of the system.		
 		text_Username.setText("");		// Reset the username and password from the last use
 		text_Password.setText("");
 		text_Invitation.setText("");	// Same for the invitation code
 
 		// Set the title for the window, display the page, and wait for the Admin to do something
-		theStage.setTitle("CSE 360 Foundation Code: User Login Page");
+		theStage.setTitle("CSE 360 Foundation Code: User Login Page");		
 		theStage.setScene(theUserLoginScene);
 		theStage.show();
 	}
 
 	/**********
 	 * <p> Method: ViewUserLoginPage() </p>
-	 *
+	 * 
 	 * <p> Description: This method is called when the application first starts. It must handle
-	 * two cases: 1) when no has been established and 2) when one or more users have been
+	 * two cases: 1) when no has been established and 2) when one or more users have been 
 	 * established.
-	 *
+	 * 
 	 * If there are no users in the database, this means that the person starting the system jmust
 	 * be an administrator, so a special GUI is provided to allow this Admin to set a username and
 	 * password.
-	 *
+	 * 
 	 * If there is at least one user, then a different display is shown for existing users to login
 	 * and for potential new users to provide an invitation code and if it is valid, they are taken
 	 * to a page where they can specify a username and password.</p>
-<<<<<<< Updated upstream
 	 * 
 	 * @param ps specifies the JavaFX Stage to be used for this GUI and it's methods
 	 * 
@@ -127,16 +124,13 @@ public class ViewUserLogin {
 	 * 
 	 * @param db specifies the Database to be used by this GUI and it's methods
 	 * 
-=======
-	 *
->>>>>>> Stashed changes
 	 */
 	private ViewUserLogin() {
 
 		// Create the Pane for the list of widgets and the Scene for the window
 		theRootPane = new Pane();
 		theUserLoginScene = new Scene(theRootPane, width, height);
-
+		
 		// Populate the window with the title and other common widgets and set their static state
 		setupLabelUI(label_ApplicationTitle, "Arial", 32, width, Pos.CENTER, 0, 10);
 
@@ -175,17 +169,17 @@ public class ViewUserLogin {
 		setupButtonUI(button_SetupAccount, "Dialog", 18, 200, Pos.CENTER, 475, 340);
 		button_SetupAccount.setOnAction((_) -> {
 			System.out.println("**** Calling doSetupAccount");
-			ControllerUserLogin.doSetupAccount(theStage, text_Invitation.getText().trim());
+			ControllerUserLogin.doSetupAccount(theStage, text_Invitation.getText().trim());;
 		});
 
-		// Set up the Quit button
+		// Set up the Quit button  
 		setupButtonUI(button_Quit, "Dialog", 18, 250, Pos.CENTER, 300, 520);
 		button_Quit.setOnAction((_) -> {ControllerUserLogin.performQuit(); });
 
 		//		theRootPane.getChildren().clear();
 
 		theRootPane.getChildren().addAll(
-				label_ApplicationTitle,
+				label_ApplicationTitle, 
 				label_OperationalStartTitle,
 				label_LogInInsrtuctions, label_AccountSetupInsrtuctions, text_Username,
 				button_Login, text_Password, text_Invitation, button_SetupAccount,
@@ -208,13 +202,13 @@ public class ViewUserLogin {
 		l.setMinWidth(w);
 		l.setAlignment(p);
 		l.setLayoutX(x);
-		l.setLayoutY(y);
+		l.setLayoutY(y);		
 	}
 
 
 	/**********
 	 * Private local method to initialize the standard fields for a button
-	 *
+	 * 
 	 * @param b		The Button object to be initialized
 	 * @param ff	The font to be used
 	 * @param f		The size of the font to be used
@@ -228,7 +222,7 @@ public class ViewUserLogin {
 		b.setMinWidth(w);
 		b.setAlignment(p);
 		b.setLayoutX(x);
-		b.setLayoutY(y);
+		b.setLayoutY(y);		
 	}
 
 	/**********
@@ -240,7 +234,7 @@ public class ViewUserLogin {
 		t.setMaxWidth(w);
 		t.setAlignment(p);
 		t.setLayoutX(x);
-		t.setLayoutY(y);
+		t.setLayoutY(y);		
 		t.setEditable(e);
-	}
+	}		
 }

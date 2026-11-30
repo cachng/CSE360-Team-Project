@@ -52,9 +52,8 @@ public class Model {
 		// user input and tell the user that the input is empty.
 		if (password.isEmpty()) {
 			View.errPasswordPart1.setText("");
-			View.validPassword.setText("");
+			View.errPasswordPart2.setText("");
 			View.noInputFound.setText("No input text found!");
-			View.button_Finish.setDisable(true);
 		}
 		else
 		{
@@ -75,7 +74,12 @@ public class Model {
 				// Extract the input up to the point of the error and place it in Part 1
 				View.errPasswordPart1.setText(password.substring(0, passwordIndexofError));
 				
+				// Place the red up arrow into Part 2
+				View.errPasswordPart2.setText("\u21EB");
 				
+				// Tell the user about the meaning of the red up arrow
+				View.errPasswordPart3.setText(
+						"The red arrow points at the character causing the error!");
 				
 				// Tell the user that the password is not valid with a red message
 				View.validPassword.setTextFill(Color.RED);
@@ -90,6 +94,8 @@ public class Model {
 				
 				// Hide all of the error messages elements
 				View.errPasswordPart1.setText("");
+				View.errPasswordPart2.setText("");
+				View.errPasswordPart3.setText("");
 				
 				// Tell the user that the password is valid with a green message
 				View.validPassword.setTextFill(Color.GREEN);
