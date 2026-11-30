@@ -54,9 +54,9 @@ public class ViewMultipleRoleDispatch {
 
 	// GUI Area 2: This area consists of a label to ask the user what roles to place, a ComboBox 
 	// so the user can select the role, and a button to perform that role.
-	private static Label label_WhichRole = new Label("Which role do you wish to play:");
+	private static Label label_WhichRole = new Label("Which page would you like to select?");
 	protected static ComboBox <String> combobox_SelectRole = new ComboBox <String>();
-	private static Button button_PerformRole = new Button("Perform Role");		
+	private static Button button_PerformRole = new Button("Open Page");		
 	
 	// This is a separator and it is used to partition the GUI for various tasks
 	private static Line line_Separator4 = new Line(20, 525, width-20,525);

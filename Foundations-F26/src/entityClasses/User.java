@@ -28,7 +28,14 @@ public class User {
     private boolean adminRole;
     private boolean contributor;
     private boolean role2;
+<<<<<<< Updated upstream
     
+=======
+    private boolean curator;		// TP2 curator role
+    private boolean tempPassword;	//Boolean that indicates if a temporary password has been assigned
+    private String TemporaryPassword; //The TemporaryPassword String
+
+>>>>>>> Stashed changes
     
     /*****
      * <p> Method: User() </p>
@@ -62,9 +69,9 @@ public class User {
      * 
      * @param r1 specifies the Admin attribute (TRUE or FALSE) for this user
      * 
-     * @param r2 specifies the Student attribute (TRUE or FALSE) for this user
+     * @param r2 specifies the Contributor attribute (TRUE or FALSE) for this user
      * 
-     * @param r3 specifies the Reviewer attribute (TRUE or FALSE) for this user
+     * @param r3 specifies the Viewer attribute (TRUE or FALSE) for this user
      * 
      */
     // Constructor to initialize a new User object with userName, password, and role.
@@ -80,6 +87,9 @@ public class User {
         this.adminRole = r1;
         this.contributor = r2;
         this.role2 = r3;
+        this.tempPassword = false;
+        this.TemporaryPassword = null;
+        
     }
 
     
@@ -124,6 +134,30 @@ public class User {
     	this.role2=role;
     }
 
+<<<<<<< Updated upstream
+=======
+
+    /*****
+     * <p> Method: void setCuratorRole(boolean role) </p>
+     *
+     * <p> Description: This setter defines the Curator role attribute (TP2).  A setter is used
+     * instead of another constructor parameter so the existing constructor calls do not change. </p>
+     *
+     * @param role is a boolean that specifies if this user is playing the Curator role.
+     */
+    public void setCuratorRole(boolean role) {
+    	this.curator = role;
+    }
+
+
+    /*****
+     * <p> Method: boolean getCuratorRole() </p>
+     *
+     * @return true if this user plays the Curator role
+     */
+    public boolean getCuratorRole() { return curator; }
+
+>>>>>>> Stashed changes
     
     /*****
      * <p> Method: String getUserName() </p>
@@ -307,6 +341,24 @@ public class User {
     // Gets the current value of the role2 attribute.
     public boolean getNewRole2() { return role2; }
 
+    
+    /*****
+     * <p> Method: boolean hasTempPassword() </p>
+     * 
+     * <p> Description: This getter returns the value of the tempPassword attribute. </p>
+     * 
+     * @return a boolean of "TRUE" or "FALSE" based on state of the attribute
+	 *
+     */
+    // Gets the current value of the role2 attribute.
+    public boolean hasTempPassword() { return tempPassword; }
+    
+    public String getTempPassword() {
+    	if (TemporaryPassword != null) {
+    		return TemporaryPassword;
+    	}
+    	return null;
+    }
         
     /*****
      * <p> Method: int getNumRoles() </p>

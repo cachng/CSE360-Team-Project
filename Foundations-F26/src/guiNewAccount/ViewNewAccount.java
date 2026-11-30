@@ -134,6 +134,7 @@ public class ViewNewAccount {
 		
 		if (theRole.length() == 0) {// If there is an issue with the invitation code, display a
 			alertInvitationCodeIsInvalid.showAndWait();	// dialog box saying that are when it it
+			System.out.println("Invitation Code is Invalid");
 			return;					// acknowledged, return so the proper code can be entered
 		}
 		

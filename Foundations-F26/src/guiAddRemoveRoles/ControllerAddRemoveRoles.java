@@ -157,7 +157,7 @@ public class ControllerAddRemoveRoles {
 			notTheFirst = true;
 		}
 		
-		// Roles 1 - It could be at the head of the list or later in the list
+		// Contributor role - It could be at the head of the list or later in the list
 		if (theDatabase.getCurrentNewContributor()) {
 			if (notTheFirst)
 				theCurrentRoles += ", Contributor"; 
@@ -177,6 +177,19 @@ public class ControllerAddRemoveRoles {
 			}
 		}
 
+<<<<<<< Updated upstream
+=======
+		// Curator (TP3) - It could be at the head of the list or later in the list
+		if (theDatabase.getCurrentCuratorRole()) {
+			if (notTheFirst)
+				theCurrentRoles += ", Curator";
+			else {
+				theCurrentRoles += "Curator";
+				notTheFirst = true;
+			}
+		}
+
+>>>>>>> Stashed changes
 		// Given the above actions, populate the related widgets with the new values
 		ViewAddRemoveRoles.label_CurrentRoles.setText("This user's current roles: " + 
 				theCurrentRoles);		

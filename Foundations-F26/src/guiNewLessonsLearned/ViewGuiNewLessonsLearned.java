@@ -87,7 +87,11 @@ public class ViewGuiNewLessonsLearned {
 	protected static TextField text_Category = new TextField();
 
 	/** Validates the inputs and saves the new lesson (Contributor User Story: create a lesson). */
+<<<<<<< Updated upstream
 	protected static Button button_CreateLessonSetup = new Button("Post your Lesson");
+=======
+	protected static Button button_CreateLessonSetup = new Button("Create Lesson");
+>>>>>>> Stashed changes
 
 	/** Returns to the Contributor home page without saving. */
 	protected static Button button_Return = new Button("Return");
