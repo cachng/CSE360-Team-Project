@@ -59,6 +59,40 @@ public class LessonsLearnedList {
 	}
 
 	/**
+	 * <p> Attribute: skippedAuthors </p>
+	 *
+	 * <p> Description: TP3.  The author of each stored lesson that could not be read because its
+	 * row is damaged ("" if even the author is unreadable), so reports can say whose record is
+	 * affected. </p>
+	 */
+	private final List<String> skippedAuthors = new ArrayList<>();
+
+	/**
+	 * <p> Method: addSkipped(String author) </p>
+	 *
+	 * <p> Description: Records one stored lesson that was skipped because its row is damaged. </p>
+	 *
+	 * @param author is the author read from the damaged row, or null
+	 */
+	public void addSkipped(String author) {
+		skippedAuthors.add(author == null ? "" : author.trim());
+	}
+
+	/**
+	 * <p> Method: getSkippedCount() </p>
+	 *
+	 * @return how many damaged stored lessons were skipped while this list was filled
+	 */
+	public int getSkippedCount() { return skippedAuthors.size(); }
+
+	/**
+	 * <p> Method: getSkippedAuthors() </p>
+	 *
+	 * @return the author of each skipped lesson, one entry per skipped lesson
+	 */
+	public List<String> getSkippedAuthors() { return Collections.unmodifiableList(skippedAuthors); }
+
+	/**
 	 * <p> Method: add(LessonsLearned lesson) </p>
 	 * 
 	 * <p> Description: Adds a lesson to the end of this list (the Create operation). </p>
