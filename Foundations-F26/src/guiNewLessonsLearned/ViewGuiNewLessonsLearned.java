@@ -5,6 +5,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.layout.Pane;
@@ -12,6 +13,7 @@ import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import database.Database;
+import entityClasses.CoachingPromptList;
 import entityClasses.User;
 
 /*******
@@ -95,6 +97,15 @@ public class ViewGuiNewLessonsLearned {
 	/** Ends the application. */
 	protected static Button button_Quit = new Button("Quit");
 
+	/** TP3 S7: heading over the coaching tips panel. */
+	protected static Label label_Tips = new Label("Coaching tips");
+
+	/** TP3 S7: the coaching tips that match what is in the boxes, updated as the user types. */
+	protected static TextArea text_Tips = new TextArea();
+
+	/** TP3 S7: the stored prompts, read once each time the page is shown. */
+	protected static CoachingPromptList theTipsSource = new CoachingPromptList();
+
 	// Alerts for input validation errors and creation confirmation.
 	// There is one alert per field so each error has a title and header naming the field to
 	// fix; the Controller fills in the specific message from the matching validate method.
@@ -124,8 +135,7 @@ public class ViewGuiNewLessonsLearned {
 	private static ViewGuiNewLessonsLearned theView;
 
 	/** The shared Database object created in FoundationsMain.  Saving is done by the
-	 * Controller, so the View does not use it directly. */
-	@SuppressWarnings("unused")
+	 * Controller; the View uses it only to read the coaching prompts (TP3 S7). */
 	private static Database theDatabase = applicationMain.FoundationsMain.database;
 
 	/** The application's main window, which this page is shown in. */
@@ -181,13 +191,18 @@ public class ViewGuiNewLessonsLearned {
 		text_Module.setText("");
 		text_Category.setText("");
 
+		// TP3 S7: read the prompts once per visit, then match them locally on every keystroke
+		theTipsSource = theDatabase.getAllPrompts();
+		ControllerGuiNewLessonsLearned.updateTips();
+
 		// Place all of the established GUI elements into the pane.  The pane is cleared
 		// first so the widgets are not added twice when the page is shown again.
 		theRootPane.getChildren().clear();
 		theRootPane.getChildren().addAll(
 				label_NewLessonCreation, label_NewLesson, line_Separator1,
 				text_Title, text_Module, text_Description, text_Category,
-				button_CreateLessonSetup, line_Separator4, button_Return, button_Quit);
+				button_CreateLessonSetup, label_Tips, text_Tips,
+				line_Separator4, button_Return, button_Quit);
 
 		theStage.setTitle("CSE 360 Foundation Code: New Lesson Learned");
 		theStage.setScene(theNewLessonScene);
@@ -230,6 +245,18 @@ public class ViewGuiNewLessonsLearned {
 		setupTextUI(text_Category, "Arial", 18, 350, Pos.BASELINE_LEFT, 50, 320, true);
 		text_Category.setPromptText("Category (GENERAL, HOMEWORK, EXAM, PROJECTS)");
 
+		// TP3 S7: the tips panel, refreshed whenever any box changes
+		setupLabelUI(label_Tips, "Arial", 18, 340, Pos.BASELINE_LEFT, 430, 190);
+		text_Tips.setLayoutX(430);
+		text_Tips.setLayoutY(220);
+		text_Tips.setPrefSize(340, 290);
+		text_Tips.setEditable(false);
+		text_Tips.setWrapText(true);
+		text_Title.textProperty().addListener((_, _, _) -> ControllerGuiNewLessonsLearned.updateTips());
+		text_Module.textProperty().addListener((_, _, _) -> ControllerGuiNewLessonsLearned.updateTips());
+		text_Description.textProperty().addListener((_, _, _) -> ControllerGuiNewLessonsLearned.updateTips());
+		text_Category.textProperty().addListener((_, _, _) -> ControllerGuiNewLessonsLearned.updateTips());
+
 		// Configure alert headers and titles; the Controller sets each specific message
 		alertTitleError.setTitle("Invalid Title");
 		alertTitleError.setHeaderText("The lesson title is not valid.");
@@ -250,7 +277,7 @@ public class ViewGuiNewLessonsLearned {
 		alertLessonCreated.setHeaderText("Success!");
 
 		// Set up the Lesson Creation button; the Controller does the validation and saving
-		setupButtonUI(button_CreateLessonSetup, "Dialog", 18, 200, Pos.CENTER, 475, 230);
+		setupButtonUI(button_CreateLessonSetup, "Dialog", 18, 200, Pos.CENTER, 500, 135);
 		button_CreateLessonSetup.setOnAction((_) -> {
 			ControllerGuiNewLessonsLearned.doCreateLesson();
 		});
