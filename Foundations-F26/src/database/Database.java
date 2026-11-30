@@ -267,6 +267,8 @@ public class Database {
 	    }
 		return 0;
 	}
+	
+	
 
 /*******
  * <p> Method: register(User user) </p>
