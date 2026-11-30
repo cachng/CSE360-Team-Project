@@ -1,16 +1,17 @@
 package roleTests;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -228,7 +229,6 @@ public class roleTests {
 		assertEquals(1, db.getNumberOfRoles(user(true, false, false)));
 		assertEquals(1, db.getNumberOfRoles(user(false, true, false)));
 		assertEquals(1, db.getNumberOfRoles(user(false, false, true)));
-
 	}
 
 	// Admin + Contributor: db.getNumberOfRoles(user) returns 2 (dispatch is shown)
@@ -373,8 +373,7 @@ public class roleTests {
 	}
 
 	// In-memory User with the given flags: Admin, Contributor (Role1), Role2
-	private User user(boolean admin, boolean contributor, boolean role2
-			) {
+	private User user(boolean admin, boolean contributor, boolean role2) {
 		return new User("junit_x", "Password1!", "First", "", "Last", "First",
 				"junit@test.com", admin, contributor, role2);
 	}

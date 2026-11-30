@@ -1,5 +1,9 @@
 package guiContributorHome;
 
+import database.Database;
+import entityClasses.LessonsLearned;
+import entityClasses.LessonsLearnedList;
+import entityClasses.User;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
@@ -11,26 +15,22 @@ import javafx.scene.layout.Pane;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
-import database.Database;
-import entityClasses.LessonsLearned;
-import entityClasses.LessonsLearnedList;
-import entityClasses.User;
 
 /*******
  * <p> Title: ViewContributorHome Class. </p>
- * 
+ *
  * <p> Description: The Java/FX ContributorHome View.  This class builds and displays the home
  * page for a user with the Contributor role.  From this page a Contributor can see a list of
  * the lessons learned they have written and create, edit, add experience information to, and
  * delete those lessons.  It also supports the Account Update, Logout, and Quit buttons found
  * on the other Foundations home pages.</p>
- * 
+ *
  * <p> This is the View part of the Model-View-Controller pattern used by the Foundations GUI
  * packages.  The View only creates the widgets, places them in the window, and shows data.
  * When a button is pressed, it calls the matching method in ControllerContributorHome, which
  * does the work.  This keeps the screen layout separate from the logic, so either can be
  * changed without breaking the other.</p>
- * 
+ *
  * <p> The window is divided into three areas, following the layout of the other Foundations
  * home pages:</p>
  * <ul>
@@ -38,17 +38,17 @@ import entityClasses.User;
  *   <li> Area 2: the lesson action buttons and the list of the Contributor's lessons </li>
  *   <li> Area 3: the Logout and Quit buttons </li>
  * </ul>
- * 
+ *
  * <p> Following the Foundations pattern, the widgets are static and the View is a singleton:
  * the window is built only once, the first time it is displayed, and is reused after that.
  * The widgets are declared "protected" so that only the Controller in this package can reach
  * them (for example, to read which lesson is selected).  Do not change them to public.</p>
- * 
+ *
  * <p> Copyright: Lynn Robert Carter © 2025 </p>
- * 
+ *
  * @author Lynn Robert Carter
  * @author Project Team 37
- * 
+ *
  * @version 1.00		2025-08-17 Initial version
  * @version 2.00		2026-10-22 Changed the page to support the Contributor User Stories for
  * lessons learned
@@ -99,7 +99,7 @@ public class ViewContributorHome {
 	 * Controller can read the id of the selected lesson from it.  It is protected so the
 	 * Controller can get the current selection.
 	 */
-	protected static ListView<String> listView_Lessons = new ListView<String>();
+	protected static ListView<String> listView_Lessons = new ListView<>();
 
 	// ----- GUI Area 3: logout and quit -----
 
@@ -143,15 +143,15 @@ public class ViewContributorHome {
 
 	/**********
 	 * <p> Method: displayContributorHome(Stage ps, User user) </p>
-	 * 
+	 *
 	 * <p> Description: The single entry point for showing the Contributor home page.  Other
 	 * pages call this, for example after a Contributor logs in or after a new lesson is
 	 * saved. </p>
-	 * 
+	 *
 	 * <p> It saves the stage and user, builds the window the first time only, records that
 	 * this page is active, and reloads the lesson list so it always shows the current lessons
 	 * (including any just created or changed on another page). </p>
-	 * 
+	 *
 	 * @param ps	the JavaFX Stage (window) to show the page in
 	 * @param user	the logged-in Contributor
 	 */
@@ -161,8 +161,9 @@ public class ViewContributorHome {
 		theUser = user;
 
 		// Build the window only once (singleton, as in the other Foundations views)
-		if (theView == null)
+		if (theView == null) {
 			theView = new ViewContributorHome();
+		}
 
 		theDatabase.getUserAccountDetails(user.getUserName());
 		applicationMain.FoundationsMain.activeHomePage = theRole;
@@ -178,7 +179,7 @@ public class ViewContributorHome {
 
 	/**********
 	 * <p> Constructor: ViewContributorHome() </p>
-	 * 
+	 *
 	 * <p> Description: Builds the page: creates the scene, sets the text, font, size, and
 	 * position of every widget, connects each button to its Controller method, and adds the
 	 * widgets to the window.  It is private so it can only be called by
@@ -250,13 +251,13 @@ public class ViewContributorHome {
 
 	/**********
 	 * <p> Method: refreshLessonList() </p>
-	 * 
+	 *
 	 * <p> Description: Reloads the list with the lessons written by the logged-in
 	 * Contributor, using Database.getLessonsByAuthor(), which returns a LessonsLearnedList.
 	 * This supports the Contributor User Story for viewing one's own lessons.  The Controller
 	 * calls it after every create, edit, experience update, or delete, so the list always
 	 * matches what is stored. </p>
-	 * 
+	 *
 	 * <p> Each lesson is shown on one line as
 	 * "ID: n | [CATEGORY - Mod m] Title (Hours: h)".  The line must start with "ID: n |"
 	 * because ControllerContributorHome.getSelectedLessonId() reads the id from that part.
@@ -269,8 +270,19 @@ public class ViewContributorHome {
 			LessonsLearnedList lessons = theDatabase.getLessonsByAuthor(theUser.getUserName());
 			for (LessonsLearned l : lessons.getAll()) {
 				// Keep "ID: n |" at the start; the Controller depends on this format
-				items.add("ID: " + l.getId() + " | [" + l.getCategory() + " - Mod " + l.getModule() + "] "
-						+ l.getTitle() + " (Hours: " + l.getHoursSpent() + ")");
+				String line = "ID: " + l.getId() + " | [" + l.getCategory() + " - Mod " + l.getModule() + "] "
+						+ l.getTitle() + " (Hours: " + l.getHoursSpent() + ")";
+				// TP4: show the Curator's locks, and the merged statistics only when the
+				// Curator has made them visible to the Contributor
+				if (l.isLessonLocked()) {
+					line += " [LOCKED by Curator]";
+				} else if (l.isLocked()) {
+					line += " [Locked: " + l.describeLocks() + "]";
+				}
+				if (l.canContributorSeeStatistics()) {
+					line += " [Typical effort: " + l.getEffortStatistics().toShortString() + "]";
+				}
+				items.add(line);
 			}
 		}
 		if (items.isEmpty()) {
@@ -282,10 +294,10 @@ public class ViewContributorHome {
 	/**********
 	 * <p> Method: setupLabelUI(Label l, String ff, double f, double w, Pos p, double x,
 	 * double y) </p>
-	 * 
+	 *
 	 * <p> Description: Helper that sets the font, minimum width, alignment, and position of
 	 * a label in one call, as in the other Foundations views. </p>
-	 * 
+	 *
 	 * @param l		the label to set up
 	 * @param ff	the font family name
 	 * @param f		the font size
@@ -305,10 +317,10 @@ public class ViewContributorHome {
 	/**********
 	 * <p> Method: setupButtonUI(Button b, String ff, double f, double w, Pos p, double x,
 	 * double y) </p>
-	 * 
+	 *
 	 * <p> Description: Helper that sets the font, minimum width, alignment, and position of
 	 * a button in one call, as in the other Foundations views. </p>
-	 * 
+	 *
 	 * @param b		the button to set up
 	 * @param ff	the font family name
 	 * @param f		the font size

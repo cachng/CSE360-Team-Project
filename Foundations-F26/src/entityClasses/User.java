@@ -28,14 +28,10 @@ public class User {
     private boolean adminRole;
     private boolean contributor;
     private boolean role2;
-<<<<<<< Updated upstream
-    
-=======
     private boolean curator;		// TP2 curator role
     private boolean tempPassword;	//Boolean that indicates if a temporary password has been assigned
     private String TemporaryPassword; //The TemporaryPassword String
 
->>>>>>> Stashed changes
     
     /*****
      * <p> Method: User() </p>
@@ -134,8 +130,6 @@ public class User {
     	this.role2=role;
     }
 
-<<<<<<< Updated upstream
-=======
 
     /*****
      * <p> Method: void setCuratorRole(boolean role) </p>
@@ -157,7 +151,6 @@ public class User {
      */
     public boolean getCuratorRole() { return curator; }
 
->>>>>>> Stashed changes
     
     /*****
      * <p> Method: String getUserName() </p>
@@ -374,6 +367,7 @@ public class User {
     	if (adminRole) numRoles++;
     	if (contributor) numRoles++;
     	if (role2) numRoles++;
+    	if (curator) numRoles++;
     	return numRoles;
     }
 }

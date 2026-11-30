@@ -230,6 +230,8 @@ public class View {
 	 * @param theRoot Pane to setup the View
 	 */
 	static public void setupView(Pane theRoot) {
+		Controller.clearValidatedPassword();
+		text_Password = new TextField();
 		theView = new View(theRoot);
 	}
 	
