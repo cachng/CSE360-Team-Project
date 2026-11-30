@@ -9,6 +9,6 @@ public class Model {
   * Empty Constructor
   */
 	private Model() {
-		
+
 	}
 }

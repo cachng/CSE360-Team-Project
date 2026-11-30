@@ -29,8 +29,11 @@ public class User {
     private boolean contributor;
     private boolean role2;
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
     
 =======
+=======
+>>>>>>> Stashed changes
     private boolean curator;		// TP2 curator role
     private boolean tempPassword;	//Boolean that indicates if a temporary password has been assigned
     private String TemporaryPassword; //The TemporaryPassword String
