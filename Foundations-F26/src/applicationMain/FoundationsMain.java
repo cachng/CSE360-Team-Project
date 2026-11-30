@@ -1,11 +1,12 @@
 package applicationMain;
-	
+
 import java.sql.SQLException;
+
 import database.Database;
 import javafx.application.Application;
-import javafx.stage.Stage;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
+import javafx.stage.Stage;
 
 /*******
  * <p> Title: FoundationsMain Class </p>
@@ -30,21 +31,21 @@ import javafx.scene.control.Alert.AlertType;
  *
  *  <p>If the connection is successful, a check is made to see if the database is empty. If so, this
  * must be the first execution of the application and the person running the application is assumed
- * to be an administrator.  That user is required to provide an Admin username and password before 
+ * to be an administrator.  That user is required to provide an Admin username and password before
  * anything else can happen.  Doing this eliminates a common weakness of "hard coded credentials".
  * With that done, the admin can provide more details to the system (e.g., name and email address),
  * and then proceed to do other admin activities.</p>
- * 
- *  <p>If the database is not empty, the system brings up the standard login page and requires an 
+ *
+ *  <p>If the database is not empty, the system brings up the standard login page and requires an
  * an existing user to log in or a potential user to provide an invitation code to establish a new
  * account.  Once logged or after creating an account, the user can perform what ever role(s) set
  * for that user.  This class's method stops as soon as the Graphical User Interface (GUI) for the
  * one of the two options has been set up.  From that point forward, and actions are performed in
  * reaction to the user engaging with widgets on the currently visible page.</p>
- * 
- *  <p>This application uses singletons and Model View Controller (MVC) View pattern to control the 
+ *
+ *  <p>This application uses singletons and Model View Controller (MVC) View pattern to control the
  * use of memory by avoiding multiple copies of the same page.</p>
- * 
+ *
  *  <p>This application does not use the command line arguments *i.e., "String[] args"), but Java and
  * JavaFX in Eclipse requires they be made available in the application's main method, even if they
  * are not needed.</p>
@@ -59,18 +60,18 @@ import javafx.scene.control.Alert.AlertType;
  */
 
 public class FoundationsMain extends Application {
-	
-	
+
+
 	/*-*******************************************************************************************
 
 	Attributes
-	
+
 	**********************************************************************************************/
-	
+
 	/**
 	* These are the application values required by the user interface.  All the other classes
-	* access these constants to provide a uniform window size.	
-	* 
+	* access these constants to provide a uniform window size.
+	*
 	* Final variable for window width
 	*/
 	public final static double WINDOW_WIDTH = 800;
@@ -89,23 +90,20 @@ public class FoundationsMain extends Application {
 
 	/**
 	 * Which role's home page is currently active?
-	 * 1 is Admin
-	 * 2 is Contributor
-	 * 3 is Role2 (Viewer / Staff reviewer)
-	 * 4 is Curator (TP4)
+	 * Role 0 is the admin role number
 	 */
-	public static int activeHomePage = 0;		
-	
+	public static int activeHomePage = 0;
+
 	/**
 	 * Empty Constructor
 	 */
 	public FoundationsMain() {
-		
+
 	}
-												
+
 	@Override
 	public void start(Stage theStage) {
-		
+
 		// Connect to the in-memory database
 		try {
 			// Connect to the database
@@ -118,29 +116,29 @@ public class FoundationsMain extends Application {
 			databaseInUse.showAndWait();
 			System.exit(0);
 		}
-		
+
 		// If the database is empty, no users have been established, so this user must be an admin
 		// user doing initial system startup activities and we need to set that admin's username
 		// and password using a special start you page.
 		if (database.isDatabaseEmpty()) {
 			// This is a first use, so have the user set up the admin account
-			guiFirstAdmin.ViewFirstAdmin.displayFirstAdmin(theStage);	
-		}
-		else
+			guiFirstAdmin.ViewFirstAdmin.displayFirstAdmin(theStage);
+		} else { // This is not a first use, so set up for the user to log in or create a new account
 			// This is not a first use, so set up for the user to log in or create a new account
-			guiUserLogin.ViewUserLogin.displayUserLogin(theStage);
-		
+						guiUserLogin.ViewUserLogin.displayUserLogin(theStage);
+		}
+
 		// With the JavaFX pages set up, this thread of the execution comes to an end.
 	}
 
 	/*******
 	 * <p> Title: FoundationsMain main method that starts up JavaFX</p>
-	 * 
+	 *
 	 * <p> Description: This main method does not perform any special function for this application
 	 * beyond launching JavaFX.  Java and Eclipse require the application to be able to used the
 	 * command line parameters, if needed.  This application does not use them.  If they are
 	 * provided, the application will ignore them.</p>
-	 * 
+	 *
 	 * @param args   The array of command lines parameters.  These are not used.
 	 */
 	public static void main(String[] args) {

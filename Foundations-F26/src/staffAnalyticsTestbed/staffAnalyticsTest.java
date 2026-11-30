@@ -1,19 +1,20 @@
 package staffAnalyticsTestbed;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import org.junit.jupiter.api.Test;
 
 class staffAnalyticsTest {
 
 	staffAnalytics s = new staffAnalytics();
-	
+
 	/***
 	 * <p> Title: testBase Test/"method" </p>
 	 *
 	 * <p> Description: This tests if the base case begins at a
 	 * known state. </p>
-	 * 
+	 *
 	 */
 	@Test
 	void testBase() {
@@ -22,13 +23,13 @@ class staffAnalyticsTest {
 		expectation += "Category 5 has 0 lessonsLearned\nCategory 6 has 0 lessonsLearned\n";
 		assertEquals(expectation, s.currentAnalysis());
 	}
-	
+
 	/***
 	 * <p> Title: test1 Test/"method" </p>
 	 *
 	 * <p> Description: This tests if the first insertion is handled
 	 * correctly from the positive perspective. </p>
-	 * 
+	 *
 	 */
 	@Test
 	void test1() {
@@ -40,13 +41,13 @@ class staffAnalyticsTest {
 		expectation += "Category 5 has 0 lessonsLearned\nCategory 6 has 0 lessonsLearned\n";
 		assertEquals(expectation, s.currentAnalysis());
 	}
-	
+
 	/***
 	 * <p> Title: test2 Test/"method" </p>
 	 *
 	 * <p> Description: This tests if the first insertion is handled
 	 * correctly from the negative perspective. </p>
-	 * 
+	 *
 	 */
 	@Test
 	void test2(){
@@ -58,13 +59,13 @@ class staffAnalyticsTest {
 		expectation += "Category 5 has 0 lessonsLearned\nCategory 6 has 0 lessonsLearned\n";
 		assertNotEquals(expectation, s.currentAnalysis());
 	}
-	
+
 	/***
 	 * <p> Title: test3 Test/"method" </p>
 	 *
 	 * <p> Description: This tests if the second insertion is handled
 	 * correctly from the positive perspective. </p>
-	 * 
+	 *
 	 */
 	@Test
 	void test3() {
@@ -79,13 +80,13 @@ class staffAnalyticsTest {
 		expectation += "Category 5 has 1 lessonsLearned\nCategory 6 has 0 lessonsLearned\n";
 		assertEquals(expectation, s.currentAnalysis());
 	}
-	
+
 	/***
 	 * <p> Title: test4 Test/"method" </p>
 	 *
 	 * <p> Description: This tests if the second insertion is handled
 	 * correctly from the negative perspective. </p>
-	 * 
+	 *
 	 */
 	@Test
 	void test4(){
@@ -100,13 +101,13 @@ class staffAnalyticsTest {
 		expectation += "Category 5 has 1 lessonsLearned\nCategory 6 has 1 lessonsLearned\n";
 		assertNotEquals(expectation, s.currentAnalysis());
 	}
-	
+
 	/***
 	 * <p> Title: test5 Test/"method" </p>
 	 *
 	 * <p> Description: This tests if the third insertion is handled
 	 * correctly from the positive perspective. </p>
-	 * 
+	 *
 	 */
 	@Test
 	void test5() {
@@ -124,13 +125,13 @@ class staffAnalyticsTest {
 		expectation += "Category 5 has 2 lessonsLearned\nCategory 6 has 1 lessonsLearned\n";
 		assertEquals(expectation, s.currentAnalysis());
 	}
-	
+
 	/***
 	 * <p> Title: test6 Test/"method" </p>
 	 *
 	 * <p> Description: This tests if the third insertion is handled
 	 * correctly from the negative perspective. </p>
-	 * 
+	 *
 	 */
 	@Test
 	void test6(){

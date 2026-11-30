@@ -98,17 +98,22 @@ public class EffortStatistics {
 	 * @return "" if they can be merged, otherwise a helpful error message
 	 */
 	public static String validateMerge(List<LessonsLearned> lessons) {
-		if (lessons == null || lessons.size() < MIN_LESSONS_TO_MERGE)
+		if (lessons == null || lessons.size() < MIN_LESSONS_TO_MERGE) {
 			return "Select at least " + MIN_LESSONS_TO_MERGE + " lessons to merge.";
+		}
 		List<Integer> seen = new ArrayList<>();
 		for (LessonsLearned l : lessons) {
-			if (l == null) return "One of the selected lessons no longer exists.";
-			if (seen.contains(l.getId()))
+			if (l == null) {
+				return "One of the selected lessons no longer exists.";
+			}
+			if (seen.contains(l.getId())) {
 				return "Lesson ID " + l.getId() + " was selected more than once.";
+			}
 			seen.add(l.getId());
-			if (!l.hasExperience())
+			if (!l.hasExperience()) {
 				return "Lesson ID " + l.getId() + " has no time and effort information to merge. "
 						+ "The Contributor must add experience information first.";
+			}
 		}
 		return "";
 	}
@@ -129,7 +134,9 @@ public class EffortStatistics {
 	 */
 	public static EffortStatistics merge(List<LessonsLearned> lessons) {
 		String error = validateMerge(lessons);
-		if (!error.isEmpty()) throw new IllegalArgumentException(error);
+		if (!error.isEmpty()) {
+			throw new IllegalArgumentException(error);
+		}
 
 		List<Double> hours = new ArrayList<>();
 		StringBuilder ids = new StringBuilder();
@@ -138,9 +145,13 @@ public class EffortStatistics {
 		for (LessonsLearned l : lessons) {
 			hours.add(l.getHoursSpent());
 			sum += l.getHoursSpent();
-			if (ids.length() > 0) ids.append(",");
+			if (ids.length() > 0) {
+				ids.append(",");
+			}
 			ids.append(l.getId());
-			if (summary.length() > 0) summary.append("\n");
+			if (summary.length() > 0) {
+				summary.append("\n");
+			}
 			summary.append("Lesson ").append(l.getId()).append(" (").append(format(l.getHoursSpent()))
 					.append(" h): ").append(l.getEffortNotes());
 		}
@@ -151,11 +162,15 @@ public class EffortStatistics {
 		double median = (n % 2 == 1) ? hours.get(n / 2)
 				: (hours.get(n / 2 - 1) + hours.get(n / 2)) / 2.0;
 		double squares = 0;
-		for (double h : hours) squares += (h - mean) * (h - mean);
+		for (double h : hours) {
+			squares += (h - mean) * (h - mean);
+		}
 		double stdDev = Math.sqrt(squares / (n - 1));
 
 		String text = summary.toString();
-		if (text.length() > SUMMARY_MAX) text = text.substring(0, SUMMARY_MAX - 3) + "...";
+		if (text.length() > SUMMARY_MAX) {
+			text = text.substring(0, SUMMARY_MAX - 3) + "...";
+		}
 
 		return new EffortStatistics(n, round(mean), round(median), hours.get(0), hours.get(n - 1),
 				round(stdDev), ids.toString(), text);
@@ -163,56 +178,56 @@ public class EffortStatistics {
 
 	/**
 	 * Returns number of merged attempts.
-	 * 
+	 *
 	 * @return number of merged attempts
 	 */
 	public int getCount() { return count; }
 
 	/**
 	 * Returns average hours spent.
-	 * 
+	 *
 	 * @return average hours spent
 	 */
 	public double getMeanHours() { return meanHours; }
 
 	/**
 	 * Returns median hours spent.
-	 * 
+	 *
 	 * @return median hours spent
 	 */
 	public double getMedianHours() { return medianHours; }
 
 	/**
 	 * Returns fewest hours spent.
-	 * 
+	 *
 	 * @return fewest hours spent
 	 */
 	public double getMinHours() { return minHours; }
 
 	/**
 	 * Returns most hours spent.
-	 * 
+	 *
 	 * @return most hours spent
 	 */
 	public double getMaxHours() { return maxHours; }
 
 	/**
 	 * Returns sample standard deviation of the hours.
-	 * 
+	 *
 	 * @return sample standard deviation of the hours
 	 */
 	public double getStdDevHours() { return stdDevHours; }
 
 	/**
 	 * Returns comma-separated ids of the merged lessons.
-	 * 
+	 *
 	 * @return comma-separated ids of the merged lessons
 	 */
 	public String getSourceIds() { return sourceIds; }
 
 	/**
 	 * Returns the merged effort notes.
-	 * 
+	 *
 	 * @return the merged effort notes
 	 */
 	public String getEffortSummary() { return effortSummary; }
@@ -251,22 +266,24 @@ public class EffortStatistics {
 
 	/**
 	 * Rounds to two decimal places so stored and displayed values stay readable.
-	 * 
+	 *
 	 * @param v	the value to round
-	 * 
+	 *
 	 * @return the rounded value
 	 */
 	private static double round(double v) { return Math.round(v * 100.0) / 100.0; }
 
 	/**
 	 * Formats a number without a trailing ".0" for whole values.
-	 * 
+	 *
 	 * @param v	the value to format
-	 * 
+	 *
 	 * @return the formatted number
 	 */
 	private static String format(double v) {
-		if (v == Math.rint(v)) return String.valueOf((long) v);
+		if (v == Math.rint(v)) {
+			return String.valueOf((long) v);
+		}
 		return String.valueOf(round(v));
 	}
 }

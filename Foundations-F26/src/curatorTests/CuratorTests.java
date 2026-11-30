@@ -108,14 +108,16 @@ public class CuratorTests {
 		System.out.println();
 		System.out.println("Passed: " + passed + "   Failed: " + failed);
 		db.closeConnection();
-		if (failed > 0) System.exit(1);
+		if (failed > 0) {
+			System.exit(1);
+		}
 	}
 
 	// ----- Setup helpers -----
 
 	/**
 	 * Creates a Contributor, a second Contributor, and a Curator.
-	 * 
+	 *
 	 * @throws Exception if a user cannot be stored
 	 */
 	private static void registerUsers() throws Exception {
@@ -128,12 +130,12 @@ public class CuratorTests {
 
 	/**
 	 * Creates and stores a lesson for the Contributor, optionally with experience.
-	 * 
+	 *
 	 * @param title		the lesson title
 	 * @param description	the lesson description
 	 * @param hours		hours spent; 0 means no experience information
 	 * @param effort		the effort notes, used when hours is greater than 0
-	 * 
+	 *
 	 * @return the stored lesson, read back from the database
 	 */
 	private static LessonsLearned newLesson(String title, String description, double hours,
@@ -145,18 +147,22 @@ public class CuratorTests {
 		l.setCategory(LessonsLearned.Category.PROJECTS);
 		l.setModule(3);
 		String error = db.createLesson(l);
-		if (!error.isEmpty()) throw new IllegalStateException(error);
+		if (!error.isEmpty()) {
+			throw new IllegalStateException(error);
+		}
 		if (hours > 0) {
 			error = db.addExperience(l.getId(), CONTRIBUTOR, LessonsLearned.ROLE_CONTRIBUTOR,
 					"Worked on it", "Pair programming", hours, effort);
-			if (!error.isEmpty()) throw new IllegalStateException(error);
+			if (!error.isEmpty()) {
+				throw new IllegalStateException(error);
+			}
 		}
 		return db.getLesson(l.getId());
 	}
 
 	/**
 	 * Records and prints one test result.
-	 * 
+	 *
 	 * @param ok		true if the test passed
 	 * @param name	what the test checks
 	 */
@@ -182,9 +188,12 @@ public class CuratorTests {
 				.replaceAll("[^a-z0-9]+", " ") + " ";
 		boolean clean = terms.size() >= 5 && terms.size() <= GroqCuratorAI.MAX_SUGGESTIONS
 				&& terms.size() == new HashSet<>(terms).size();
-		for (String t : terms)
+		for (String t : terms) {
 			if (!t.equals(t.toLowerCase()) || t.length() > LessonsLearned.SEARCH_TERM_MAX_LENGTH
-					|| text.contains(" " + t.replaceAll("[^a-z0-9]+", " ").trim() + " ")) clean = false;
+					|| text.contains(" " + t.replaceAll("[^a-z0-9]+", " ").trim() + " ")) {
+				clean = false;
+			}
+		}
 		check(clean, "Groq suggests 5-25 new, lower-case, unique terms not in the lesson " + terms);
 	}
 
@@ -236,10 +245,10 @@ public class CuratorTests {
 
 	/**
 	 * Asks Groq to refine a lesson, or records a failure if Groq is unavailable.
-	 * 
+	 *
 	 * @param l			the lesson to refine
 	 * @param testName	the test's name, used in the failure message
-	 * 
+	 *
 	 * @return Groq's suggestion, or null if Groq could not answer
 	 */
 	private static RefinementSuggestion refineOrFail(LessonsLearned l, String testName) {
@@ -258,7 +267,9 @@ public class CuratorTests {
 				"i didnt test untill the end b/c teh deadline was close.  we found alot of bugs!!!",
 				0, "");
 		RefinementSuggestion s = refineOrFail(l, name);
-		if (s == null) return;
+		if (s == null) {
+			return;
+		}
 		String d = s.getDescription();
 		check(LessonsLearned.validateTitle(s.getTitle()).isEmpty()
 				&& LessonsLearned.validateDescription(d).isEmpty()
@@ -273,7 +284,9 @@ public class CuratorTests {
 		String name = "Groq gives the Curator advice on what only the author can add";
 		LessonsLearned l = newLesson("Tests", "We wrote the tests at the very end of the project.", 0, "");
 		RefinementSuggestion s = refineOrFail(l, name);
-		if (s == null) return;
+		if (s == null) {
+			return;
+		}
 		check(!s.getAdvice().isEmpty(), name + ": " + s.getAdvice());
 	}
 
@@ -295,7 +308,9 @@ public class CuratorTests {
 		db.setLessonLocks(l.getId(), true, "", CURATOR, LessonsLearned.ROLE_CURATOR);
 		LessonsLearned stored = db.getLesson(l.getId());
 		RefinementSuggestion s = refineOrFail(stored, name);
-		if (s == null) return;
+		if (s == null) {
+			return;
+		}
 		stored.setTitle(s.getTitle());
 		stored.setDescription(s.getDescription());
 		String error = db.updateLesson(stored, CURATOR, LessonsLearned.ROLE_CURATOR);
@@ -348,9 +363,9 @@ public class CuratorTests {
 
 	/**
 	 * Creates two lessons with experience and merges their statistics.
-	 * 
+	 *
 	 * @param visible	whether the merged statistics are visible to the Contributor
-	 * 
+	 *
 	 * @return the two lessons, read back from the database
 	 */
 	private static LessonsLearned[] mergedPair(boolean visible) {

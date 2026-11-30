@@ -53,12 +53,16 @@ public class GroqConfig {
 	 */
 	public static String getApiKey() {
 		String env = System.getenv("GROQ_API_KEY");
-		if (env != null && !env.isBlank()) return env.trim();
+		if (env != null && !env.isBlank()) {
+			return env.trim();
+		}
 		try {
 			Path file = Paths.get(System.getProperty("user.home"), ".cse360", "groq_api_key.txt");
 			if (Files.exists(file)) {
 				String fromFile = Files.readString(file).trim();
-				if (!fromFile.isEmpty()) return fromFile;
+				if (!fromFile.isEmpty()) {
+					return fromFile;
+				}
 			}
 		} catch (Exception e) {
 			// An unreadable file just means we move on to the project key

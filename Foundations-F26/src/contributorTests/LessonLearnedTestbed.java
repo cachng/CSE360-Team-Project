@@ -62,7 +62,11 @@ public class LessonLearnedTestbed {
 		boolean ok = (actualValid == expectValid);		// PASS when it matches the expectation
 		System.out.println("Test " + num + ": " + (ok ? "PASS" : "FAIL") + " - " + what
 				+ (error.isEmpty() ? "" : "  (" + error + ")"));
-		if (ok) passed++; else failed++;
+		if (ok) {
+			passed++;
+		} else {
+			failed++;
+		}
 	}
 
 	/**
@@ -173,8 +177,9 @@ public class LessonLearnedTestbed {
 	public static void test5_ownLessons() {
 		LessonsLearnedList mine = makeSampleList().filterByAuthor("Sean");	// Sean is logged in
 		String error = "";
-		if (mine.size() != 2)									// Sean wrote 2 of the 3 lessons
+		if (mine.size() != 2) { // Sean wrote 2 of the 3 lessons
 			error = "Sean's list has " + mine.size() + " lessons, not 2";
+		}
 		check(5, "The logged-in user's list holds their 2 lessons", true, error);
 	}
 
@@ -186,8 +191,9 @@ public class LessonLearnedTestbed {
 	public static void test6_othersLessonHidden() {
 		LessonsLearnedList mine = makeSampleList().filterByAuthor("Sean");	// Sean is logged in
 		String error = "";
-		if (mine.getById(3) == null)							// Ana's lesson was left out
+		if (mine.getById(3) == null) { // Ana's lesson was left out
 			error = "Ana's lesson is not in Sean's list";
+		}
 		check(6, "Another user's lesson is kept out of my list", false, error);
 	}
 
@@ -200,8 +206,9 @@ public class LessonLearnedTestbed {
 	public static void test7_seeAllLessons() {
 		LessonsLearnedList all = makeSampleList();				// the list of all lessons
 		String error = "";
-		if (all.getAll().size() != 3)							// both Sean's and Ana's
+		if (all.getAll().size() != 3) { // both Sean's and Ana's
 			error = "only " + all.getAll().size() + " lessons listed, not 3";
+		}
 		check(7, "The full list shows all 3 lessons from both authors", true, error);
 	}
 
@@ -232,8 +239,9 @@ public class LessonLearnedTestbed {
 		lesson.setDescription(newText);							// the edit
 		lesson.touch();											// record when it was edited
 		String error = LessonsLearned.validateLesson(lesson);	// still valid?
-		if (error.isEmpty() && !lesson.getDescription().equals(newText))
+		if (error.isEmpty() && !lesson.getDescription().equals(newText)) {
 			error = "the new description was not stored";
+		}
 		check(9, "Editing the description stores the new text", true, error);
 	}
 
@@ -281,10 +289,11 @@ public class LessonLearnedTestbed {
 	public static void test13_deleteLesson() {
 		LessonsLearnedList list = makeSampleList();
 		String error = "";
-		if (!list.remove(1))									// delete lesson 1
+		if (!list.remove(1)) { // delete lesson 1
 			error = "lesson 1 was not removed";
-		else if (list.size() != 2)								// the other 2 remain
+		} else if (list.size() != 2) { // the other 2 remain
 			error = list.size() + " lessons left, not 2";
+		}
 		check(13, "Deleting lesson 1 removes it", true, error);
 	}
 
@@ -295,8 +304,9 @@ public class LessonLearnedTestbed {
 	public static void test14_deleteMissingId() {
 		LessonsLearnedList list = makeSampleList();
 		String error = "";
-		if (!list.remove(99))									// no lesson has id 99
+		if (!list.remove(99)) { // no lesson has id 99
 			error = "no lesson with id 99, nothing removed";
+		}
 		check(14, "Deleting an id that does not exist is rejected", false, error);
 	}
 
@@ -337,8 +347,9 @@ public class LessonLearnedTestbed {
 	public static void test17_contributorAllowed() {
 		String role = "Contributor";
 		String error = "";
-		if (!role.equals(LessonsLearned.ROLE_CONTRIBUTOR) && !role.equals(LessonsLearned.ROLE_ADMIN))
+		if (!role.equals(LessonsLearned.ROLE_CONTRIBUTOR) && !role.equals(LessonsLearned.ROLE_ADMIN)) {
 			error = role + " is not a lesson role";
+		}
 		check(17, "The Contributor role may manage lessons", true, error);
 	}
 
@@ -349,8 +360,9 @@ public class LessonLearnedTestbed {
 	public static void test18_studentNotAllowed() {
 		String role = "Student";
 		String error = "";
-		if (!role.equals(LessonsLearned.ROLE_CONTRIBUTOR) && !role.equals(LessonsLearned.ROLE_ADMIN))
+		if (!role.equals(LessonsLearned.ROLE_CONTRIBUTOR) && !role.equals(LessonsLearned.ROLE_ADMIN)) {
 			error = role + " is not a lesson role";
+		}
 		check(18, "The Student role may not manage lessons", false, error);
 	}
 
@@ -363,8 +375,9 @@ public class LessonLearnedTestbed {
 	public static void test19_filterByCategory() {
 		LessonsLearnedList homework = makeSampleList().filterByCategory(Category.HOMEWORK);
 		String error = "";
-		if (homework.size() != 2)								// lessons 1 and 3 are HOMEWORK
+		if (homework.size() != 2) { // lessons 1 and 3 are HOMEWORK
 			error = homework.size() + " HOMEWORK lessons found, not 2";
+		}
 		check(19, "Filtering by HOMEWORK finds 2 lessons", true, error);
 	}
 

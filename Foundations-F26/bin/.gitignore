@@ -1,10 +1,31 @@
+<<<<<<< Updated upstream
+/applicationMain/
+/contributorTests/
 /curatorAI/
 /curatorTests/
+/database/
 /entityClasses/
+/guiAddRemoveRoles/
 /guiAdminHome/
+/guiContributorHome/
 /guiCuratorHome/
+/guiFirstAdmin/
 /guiMultipleRoleDispatch/
+/guiNewAccount/
+/guiNewLessonsLearned/
+/guiOneTimePassword/
+/guiRole2/
+/guiTools/
 /guiUserLogin/
 /guiUserUpdate/
+/hw3Tests/
+/lessonsLearned/
+/module-info.class
+/passwordPopUpWindow/
 /roleTests/
-/guiRole2/
+/staff/
+/staffAnalyticsTestbed/
+/userNameRecognizer/
+=======
+/passwordPopUpWindow/
+>>>>>>> Stashed changes

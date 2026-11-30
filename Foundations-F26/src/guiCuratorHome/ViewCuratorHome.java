@@ -92,7 +92,7 @@ public class ViewCuratorHome {
 	 * The list of every lesson.  Each entry starts with "ID: n |" so the Controller can read
 	 * the id of each selected lesson.  Several lessons may be selected at once.
 	 */
-	protected static ListView<String> listView_Lessons = new ListView<String>();
+	protected static ListView<String> listView_Lessons = new ListView<>();
 
 	/** Read-only details of the lesson selected first, including curator information. */
 	protected static TextArea text_Details = new TextArea();
@@ -148,8 +148,9 @@ public class ViewCuratorHome {
 		theStage = ps;
 		theUser = user;
 
-		if (theView == null)
+		if (theView == null) {
 			theView = new ViewCuratorHome();
+		}
 
 		theDatabase.getUserAccountDetails(user.getUserName());
 		applicationMain.FoundationsMain.activeHomePage = theRole;
@@ -243,9 +244,13 @@ public class ViewCuratorHome {
 		if (theUser != null) {
 			LessonsLearnedList lessons = theDatabase.getLessonsForUser(
 					theUser.getUserName(), LessonsLearned.ROLE_CURATOR);
-			for (LessonsLearned l : lessons.getAll()) items.add(formatLesson(l));
+			for (LessonsLearned l : lessons.getAll()) {
+				items.add(formatLesson(l));
+			}
 		}
-		if (items.isEmpty()) items.add("No lessons have been created yet.");
+		if (items.isEmpty()) {
+			items.add("No lessons have been created yet.");
+		}
 		listView_Lessons.setItems(items);
 		text_Details.setText("");
 	}
@@ -263,12 +268,18 @@ public class ViewCuratorHome {
 				.append(" - Mod ").append(l.getModule()).append("] ").append(l.getTitle())
 				.append(" (by ").append(l.getAuthor()).append(", ").append(l.getHoursSpent())
 				.append(" h)");
-		if (l.isLessonLocked()) sb.append(" [LOCKED]");
-		else if (l.isLocked()) sb.append(" [LOCKED: ").append(l.describeLocks()).append("]");
-		if (l.hasEffortStatistics())
+		if (l.isLessonLocked()) {
+			sb.append(" [LOCKED]");
+		} else if (l.isLocked()) {
+			sb.append(" [LOCKED: ").append(l.describeLocks()).append("]");
+		}
+		if (l.hasEffortStatistics()) {
 			sb.append(l.isStatisticsVisible() ? " [STATS shown]" : " [STATS hidden]");
+		}
 		int terms = l.getSearchTermList().size();
-		if (terms > 0) sb.append(" [").append(terms).append(" search terms]");
+		if (terms > 0) {
+			sb.append(" [").append(terms).append(" search terms]");
+		}
 		return sb.toString();
 	}
 
@@ -285,22 +296,27 @@ public class ViewCuratorHome {
 		if (l == null) { text_Details.setText(""); return; }
 
 		StringBuilder sb = new StringBuilder();
-		if (ids.size() > 1) sb.append(ids.size()).append(" lessons selected; showing ID ")
-				.append(l.getId()).append(".\n");
+		if (ids.size() > 1) {
+			sb.append(ids.size()).append(" lessons selected; showing ID ")
+					.append(l.getId()).append(".\n");
+		}
 		sb.append("Title: ").append(l.getTitle()).append("\n");
 		sb.append("Description: ").append(l.getDescription()).append("\n");
-		if (l.hasExperience())
+		if (l.hasExperience()) {
 			sb.append("Experience: ").append(l.getHoursSpent()).append(" h; ")
 					.append(l.getEffortNotes()).append("\n");
+		}
 		sb.append("Locks: ").append(l.describeLocks()).append("\n");
 		sb.append("Search terms: ")
 				.append(l.getSearchTerms().isEmpty() ? "(none)" : l.getSearchTerms().replace(",", ", "))
 				.append("\n");
-		if (l.hasEffortStatistics())
+		if (l.hasEffortStatistics()) {
 			sb.append("Merged statistics (").append(l.isStatisticsVisible()
 					? "visible to Contributor" : "hidden from Contributor").append("): ")
 					.append(l.getEffortStatistics().toShortString());
-		else sb.append("Merged statistics: (none)");
+		} else {
+			sb.append("Merged statistics: (none)");
+		}
 		text_Details.setText(sb.toString());
 	}
 
@@ -315,7 +331,9 @@ public class ViewCuratorHome {
 	protected static List<Integer> getSelectedIds() {
 		List<Integer> ids = new ArrayList<>();
 		for (String line : listView_Lessons.getSelectionModel().getSelectedItems()) {
-			if (line == null || !line.startsWith("ID:")) continue;
+			if (line == null || !line.startsWith("ID:")) {
+				continue;
+			}
 			try {
 				ids.add(Integer.parseInt(line.split("\\|")[0].replace("ID:", "").trim()));
 			} catch (NumberFormatException e) {
@@ -327,7 +345,7 @@ public class ViewCuratorHome {
 
 	/**
 	 * Sets the font, minimum width, alignment, and position of a label in one call.
-	 * 
+	 *
 	 * @param l	the label to set up
 	 * @param ff	the font family name
 	 * @param f	the font size
@@ -346,7 +364,7 @@ public class ViewCuratorHome {
 
 	/**
 	 * Sets the font, minimum width, alignment, and position of a button in one call.
-	 * 
+	 *
 	 * @param b	the button to set up
 	 * @param ff	the font family name
 	 * @param f	the font size

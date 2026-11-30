@@ -6,7 +6,7 @@ import entityClasses.LessonsLearned.Category;
 
 /*******
  * <p> Title: ControllerGuiNewLessonsLearned Class. </p>
- * 
+ *
  * <p> Description: The JavaFX-based New Lesson Learned Controller. This class validates
  * user input from ViewGuiNewLessonsLearned and stores the new lesson in the database. </p>
  */
@@ -23,7 +23,7 @@ public class ControllerGuiNewLessonsLearned {
 
 	/**********
 	 * <p> Method: protected static void doCreateLesson() </p>
-	 * 
+	 *
 	 * <p> Description: Fetches input fields from ViewGuiNewLessonsLearned, validates each field
 	 * using LessonsLearned validation rules, and saves the new lesson to the database. </p>
 	 */
@@ -125,7 +125,7 @@ public class ControllerGuiNewLessonsLearned {
 
 	/**********
 	 * <p> Method: protected static void performReturn() </p>
-	 * 
+	 *
 	 * <p> Description: Returns the user to their active home page. </p>
 	 */
 	protected static void performReturn() {
@@ -143,10 +143,6 @@ public class ControllerGuiNewLessonsLearned {
 			guiRole2.ViewRole2Home.displayRole2Home(
 					ViewGuiNewLessonsLearned.theStage, ViewGuiNewLessonsLearned.theUser);
 			break;
-		case 4:
-			guiCuratorHome.ViewCuratorHome.displayCuratorHome(
-					ViewGuiNewLessonsLearned.theStage, ViewGuiNewLessonsLearned.theUser);
-			break;
 		default:
 			guiContributorHome.ViewContributorHome.displayContributorHome(
 					ViewGuiNewLessonsLearned.theStage, ViewGuiNewLessonsLearned.theUser);
@@ -156,7 +152,7 @@ public class ControllerGuiNewLessonsLearned {
 
 	/**********
 	 * <p> Method: protected static void performQuit() </p>
-	 * 
+	 *
 	 * <p> Description: Terminates the execution of the application. </p>
 	 */
 	protected static void performQuit() {

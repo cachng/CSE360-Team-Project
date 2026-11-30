@@ -1,44 +1,44 @@
 package guiNewLessonsLearned;
 
+import database.Database;
+import entityClasses.User;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Alert.AlertType;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
-import database.Database;
-import entityClasses.User;
 
 /*******
  * <p> Title: ViewGuiNewLessonsLearned Class. </p>
- * 
+ *
  * <p> Description: The Java/FX New Lesson Learned View.  This page lets a Contributor enter a
  * new lesson learned and save it in the database.  It supports the Contributor User Story
  * for creating a lesson learned.  The Contributor enters a title, a module number, a
  * description, and a category; the author is filled in automatically from the logged-in
  * user, so a lesson is always credited to the person who wrote it.</p>
- * 
+ *
  * <p> This is the View part of the Model-View-Controller pattern used by the Foundations GUI
  * packages.  The View creates and places the widgets and holds the alerts used to report
  * results.  When the Lesson Creation button is pressed, it calls
  * ControllerGuiNewLessonsLearned.doCreateLesson(), which reads the fields, validates them
  * with the LessonsLearned validation methods, and saves the lesson.</p>
- * 
+ *
  * <p> Following the Foundations pattern, the widgets are static and the View is a singleton:
  * the page is built only once and reused, and the input fields are cleared every time it is
  * displayed.  The fields and alerts are "protected" so only the Controller in this package
  * can reach them.  Do not change them to public.</p>
- * 
+ *
  * <p> Copyright: Lynn Robert Carter © 2025 </p>
- * 
+ *
  * @author Lynn Robert Carter
  * @author TP2 Team
- * 
+ *
  * @version 1.00		2026-10-22 Initial version, based on the Foundations View pattern
  * @version 1.01		2026-10-26 Completed the Javadoc for all attributes and methods
  */
@@ -87,7 +87,11 @@ public class ViewGuiNewLessonsLearned {
 	protected static TextField text_Category = new TextField();
 
 	/** Validates the inputs and saves the new lesson (Contributor User Story: create a lesson). */
-	protected static Button button_CreateLessonSetup = new Button("Lesson Creation");
+<<<<<<< Updated upstream
+	protected static Button button_CreateLessonSetup = new Button("Post your Lesson");
+=======
+	protected static Button button_CreateLessonSetup = new Button("Create Lesson");
+>>>>>>> Stashed changes
 
 	/** Returns to the Contributor home page without saving. */
 	protected static Button button_Return = new Button("Return");
@@ -152,15 +156,15 @@ public class ViewGuiNewLessonsLearned {
 
 	/**********
 	 * <p> Method: displayNewLessonLearned(Stage ps, User user) </p>
-	 * 
+	 *
 	 * <p> Description: Single entry point from outside this package to display the New
 	 * Lesson Learned page.  ControllerContributorHome calls this when the Contributor presses
 	 * Create New Lesson. </p>
-	 * 
+	 *
 	 * <p> It saves the stage and user, builds the page the first time only, clears every
 	 * input field so values from an earlier lesson do not appear, sets the author to the
 	 * logged-in user, and shows the page. </p>
-	 * 
+	 *
 	 * @param ps   specifies the JavaFX Stage to be used for this GUI
 	 * @param user specifies the currently logged-in User (used as the lesson author)
 	 */
@@ -189,19 +193,19 @@ public class ViewGuiNewLessonsLearned {
 				text_Title, text_Module, text_Description, text_Category,
 				button_CreateLessonSetup, line_Separator4, button_Return, button_Quit);
 
-		theStage.setTitle("CSE 360 Foundation Code: New Lesson Learned");
+		theStage.setTitle("Create a New Lesson Learned");
 		theStage.setScene(theNewLessonScene);
 		theStage.show();
 	}
 
 	/**********
 	 * <p> Constructor: ViewGuiNewLessonsLearned() </p>
-	 * 
+	 *
 	 * <p> Description: Initializes all of the common GUI widgets for the page once: the
 	 * labels, the four input fields with prompt text, the alerts, and the buttons, which are
 	 * connected to their Controller methods.  It is private so it can only be called by
 	 * {@link #displayNewLessonLearned(Stage, User)}, which makes sure it runs only once. </p>
-	 * 
+	 *
 	 * <p> The prompt text in each field shows the rule the input must follow (for example,
 	 * "max 100 chars"), so the Contributor knows the limits before typing.  These match the
 	 * limits defined in the LessonsLearned class. </p>
@@ -274,10 +278,10 @@ public class ViewGuiNewLessonsLearned {
 	/**********
 	 * <p> Method: setupLabelUI(Label l, String ff, double f, double w, Pos p, double x,
 	 * double y) </p>
-	 * 
+	 *
 	 * <p> Description: Sets the font, minimum width, alignment, and position of a label in
 	 * one call, as in the other Foundations views. </p>
-	 * 
+	 *
 	 * @param l		the label to set up
 	 * @param ff	the font family name
 	 * @param f		the font size
@@ -297,10 +301,10 @@ public class ViewGuiNewLessonsLearned {
 	/**********
 	 * <p> Method: setupButtonUI(Button b, String ff, double f, double w, Pos p, double x,
 	 * double y) </p>
-	 * 
+	 *
 	 * <p> Description: Sets the font, minimum width, alignment, and position of a button in
 	 * one call, as in the other Foundations views. </p>
-	 * 
+	 *
 	 * @param b		the button to set up
 	 * @param ff	the font family name
 	 * @param f		the font size
@@ -320,11 +324,11 @@ public class ViewGuiNewLessonsLearned {
 	/**********
 	 * <p> Method: setupTextUI(TextField t, String ff, double f, double w, Pos p, double x,
 	 * double y, boolean e) </p>
-	 * 
+	 *
 	 * <p> Description: Sets the font, width, alignment, position, and editability of a text
 	 * field in one call, as in the other Foundations views.  The minimum and maximum widths
 	 * are both set so every input field is exactly the same width. </p>
-	 * 
+	 *
 	 * @param t		the text field to set up
 	 * @param ff	the font family name
 	 * @param f		the font size

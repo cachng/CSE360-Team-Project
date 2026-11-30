@@ -102,14 +102,21 @@ public class GroqCuratorAI {
 	 * @throws IllegalStateException	if Groq cannot answer
 	 */
 	public List<String> suggestSearchTerms(LessonsLearned lesson) {
-		if (lesson == null) return new ArrayList<>();
+		if (lesson == null) {
+			return new ArrayList<>();
+		}
 		Map<String, Object> reply = ask(SEARCH_PROMPT, describe(lesson));
 		Object terms = reply.get("terms");
-		if (!(terms instanceof List))
+		if (!(terms instanceof List)) {
 			throw new IllegalStateException("The AI's reply did not contain a list of search terms. "
 					+ "Please try again.", null);
+		}
 		List<String> raw = new ArrayList<>();
-		for (Object t : (List<?>) terms) if (t instanceof String) raw.add(plain((String) t));
+		for (Object t : (List<?>) terms) {
+			if (t instanceof String) {
+				raw.add(plain((String) t));
+			}
+		}
 		return cleanTerms(raw, lesson);
 	}
 
@@ -132,10 +139,13 @@ public class GroqCuratorAI {
 		String paddedText = " " + asWords(text) + " ";
 		Set<String> kept = new LinkedHashSet<>();
 		for (String t : raw) {
-			if (t == null) continue;
+			if (t == null) {
+				continue;
+			}
 			String term = t.toLowerCase().replace(",", " ").trim().replaceAll("\\s+", " ");
-			if (term.isEmpty() || term.length() > LessonsLearned.SEARCH_TERM_MAX_LENGTH) continue;
-			if (paddedText.contains(" " + asWords(term) + " ")) continue;
+			if (term.isEmpty() || term.length() > LessonsLearned.SEARCH_TERM_MAX_LENGTH || paddedText.contains(" " + asWords(term) + " ")) {
+				continue;
+			}
 			kept.add(term);
 		}
 		kept.removeAll(lesson.getSearchTermList());
@@ -145,9 +155,9 @@ public class GroqCuratorAI {
 
 	/**
 	 * Reduces text to lower-case words separated by single spaces, for whole-word matching.
-	 * 
+	 *
 	 * @param s	the text to reduce
-	 * 
+	 *
 	 * @return the words, separated by single spaces
 	 */
 	private static String asWords(String s) {
@@ -184,8 +194,9 @@ public class GroqCuratorAI {
 	 * @throws IllegalStateException	if Groq cannot answer
 	 */
 	public RefinementSuggestion refineLesson(LessonsLearned lesson) {
-		if (lesson == null)
+		if (lesson == null) {
 			return new RefinementSuggestion("", "", new ArrayList<>(), new ArrayList<>());
+		}
 		Map<String, Object> reply = ask(REFINE_PROMPT, describe(lesson));
 		String title = text(reply.get("title")).trim();
 		String description = text(reply.get("description")).trim();
@@ -201,8 +212,9 @@ public class GroqCuratorAI {
 			description = lesson.getDescription();
 			changes.add("Kept the original description because the suggested one was not valid.");
 		}
-		if (title.equals(lesson.getTitle()) && description.equals(lesson.getDescription()))
+		if (title.equals(lesson.getTitle()) && description.equals(lesson.getDescription())) {
 			changes.clear();
+		}
 		return new RefinementSuggestion(title, description, changes, advice);
 	}
 
@@ -210,18 +222,19 @@ public class GroqCuratorAI {
 
 	/**
 	 * Sends one chat request to Groq and returns the JSON object the model replied with.
-	 * 
+	 *
 	 * @param instructions	what the model should do (the system prompt)
 	 * @param lessonText	the lesson, as plain text
-	 * 
+	 *
 	 * @return the JSON object the model replied with
 	 *
 	 * @throws IllegalStateException	with a message for the Curator if anything goes wrong
 	 */
 	private Map<String, Object> ask(String instructions, String lessonText) {
-		if (apiKey.isEmpty())
+		if (apiKey.isEmpty()) {
 			throw new IllegalStateException("No Groq API key is set. Add one in GroqConfig.PROJECT_KEY "
 					+ "or the GROQ_API_KEY environment variable.", null);
+		}
 
 		String body = "{"
 				+ "\"model\":" + SimpleJson.quote(GroqConfig.MODEL) + ","
@@ -265,9 +278,13 @@ public class GroqCuratorAI {
 
 		try {
 			Object content = path(SimpleJson.parse(response.body()), "choices", 0, "message", "content");
-			if (!(content instanceof String)) throw new IllegalArgumentException("no text");
+			if (!(content instanceof String)) {
+				throw new IllegalArgumentException("no text");
+			}
 			Object parsed = SimpleJson.parse(stripCodeFence((String) content));
-			if (!(parsed instanceof Map)) throw new IllegalArgumentException("not an object");
+			if (!(parsed instanceof Map)) {
+				throw new IllegalArgumentException("not an object");
+			}
 			@SuppressWarnings("unchecked")
 			Map<String, Object> map = (Map<String, Object>) parsed;
 			return map;
@@ -278,9 +295,9 @@ public class GroqCuratorAI {
 
 	/**
 	 * Writes the lesson as plain text for the model.
-	 * 
+	 *
 	 * @param l	the lesson
-	 * 
+	 *
 	 * @return the lesson's fields, one per line
 	 */
 	private static String describe(LessonsLearned l) {
@@ -293,34 +310,38 @@ public class GroqCuratorAI {
 			sb.append("What was done: ").append(l.getWhatWasDone()).append("\n");
 			sb.append("How it was done: ").append(l.getHowItWasDone()).append("\n");
 		}
-		if (!l.getSearchTerms().isEmpty())
+		if (!l.getSearchTerms().isEmpty()) {
 			sb.append("Search terms already saved: ").append(l.getSearchTerms()).append("\n");
+		}
 		return sb.toString();
 	}
 
 	/**
 	 * Follows a path of object keys and array indexes through parsed JSON.
-	 * 
+	 *
 	 * @param node	the parsed JSON to start from
 	 * @param steps	the keys (String) and indexes (Integer) to follow, in order
-	 * 
+	 *
 	 * @return the value at the end of the path, or null if any step is missing
 	 */
 	private static Object path(Object node, Object... steps) {
 		for (Object step : steps) {
-			if (step instanceof String && node instanceof Map) node = ((Map<?, ?>) node).get(step);
-			else if (step instanceof Integer && node instanceof List && ((List<?>) node).size() > (Integer) step)
+			if (step instanceof String && node instanceof Map) {
+				node = ((Map<?, ?>) node).get(step);
+			} else if (step instanceof Integer && node instanceof List && ((List<?>) node).size() > (Integer) step) {
 				node = ((List<?>) node).get((Integer) step);
-			else return null;
+			} else {
+				return null;
+			}
 		}
 		return node;
 	}
 
 	/**
 	 * Removes a Markdown code-fence wrapper in case the model adds one around its JSON.
-	 * 
+	 *
 	 * @param s	the model's reply
-	 * 
+	 *
 	 * @return the reply without the wrapper
 	 */
 	private static String stripCodeFence(String s) {
@@ -328,40 +349,47 @@ public class GroqCuratorAI {
 		if (t.startsWith("```")) {
 			int firstLine = t.indexOf('\n');
 			int end = t.lastIndexOf("```");
-			if (firstLine > 0 && end > firstLine) t = t.substring(firstLine + 1, end).trim();
+			if (firstLine > 0 && end > firstLine) {
+				t = t.substring(firstLine + 1, end).trim();
+			}
 		}
 		return t;
 	}
 
 	/**
 	 * Returns the value as plain text, or "" if it is not text.
-	 * 
+	 *
 	 * @param o	a value from the parsed JSON
-	 * 
+	 *
 	 * @return the value as plain text, or "" if it is not text
 	 */
 	private static String text(Object o) { return o instanceof String ? plain((String) o) : ""; }
 
 	/**
 	 * Returns the text items of a JSON array, or an empty list.
-	 * 
+	 *
 	 * @param o	a value from the parsed JSON
-	 * 
+	 *
 	 * @return the text items of a JSON array, or an empty list
 	 */
 	private static List<String> strings(Object o) {
 		List<String> list = new ArrayList<>();
-		if (o instanceof List) for (Object item : (List<?>) o)
-			if (item instanceof String && !((String) item).isBlank()) list.add(plain(((String) item).trim()));
+		if (o instanceof List) {
+			for (Object item : (List<?>) o) {
+				if (item instanceof String && !((String) item).isBlank()) {
+					list.add(plain(((String) item).trim()));
+				}
+			}
+		}
 		return list;
 	}
 
 	/**
 	 * Replaces the curly quotes, dashes, and ellipsis that models often write with plain
 	 * characters, so stored lessons look the same everywhere they are shown.
-	 * 
+	 *
 	 * @param s	the text from the model
-	 * 
+	 *
 	 * @return the text with plain characters
 	 */
 	private static String plain(String s) {

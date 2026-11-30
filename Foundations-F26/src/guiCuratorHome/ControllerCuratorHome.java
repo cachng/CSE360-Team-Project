@@ -65,7 +65,9 @@ public class ControllerCuratorHome {
 	 */
 	protected static void doBuildSearchTerms() {
 		LessonsLearned lesson = getSingleSelectedLesson();
-		if (lesson == null) return;
+		if (lesson == null) {
+			return;
+		}
 
 		List<String> suggested;
 		try {
@@ -95,7 +97,9 @@ public class ControllerCuratorHome {
 		dialog.getDialogPane().setContent(content);
 
 		Optional<ButtonType> result = dialog.showAndWait();
-		if (result.isEmpty() || result.get() != SAVE) return;
+		if (result.isEmpty() || result.get() != SAVE) {
+			return;
+		}
 
 		String error = theDatabase.updateSearchTerms(lesson.getId(), termsArea.getText(),
 				curatorName(), LessonsLearned.ROLE_CURATOR);
@@ -114,7 +118,9 @@ public class ControllerCuratorHome {
 	 */
 	protected static void doRefineLesson() {
 		LessonsLearned lesson = getSingleSelectedLesson();
-		if (lesson == null) return;
+		if (lesson == null) {
+			return;
+		}
 
 		RefinementSuggestion s;
 		try {
@@ -137,10 +143,14 @@ public class ControllerCuratorHome {
 
 		StringBuilder notes = new StringBuilder();
 		notes.append(s.hasChanges() ? "Changes made:\n" : "No automatic changes were needed.\n");
-		for (String c : s.getChanges()) notes.append(" - ").append(c).append("\n");
+		for (String c : s.getChanges()) {
+			notes.append(" - ").append(c).append("\n");
+		}
 		if (!s.getAdvice().isEmpty()) {
 			notes.append("Advice:\n");
-			for (String a : s.getAdvice()) notes.append(" - ").append(a).append("\n");
+			for (String a : s.getAdvice()) {
+				notes.append(" - ").append(a).append("\n");
+			}
 		}
 		TextArea notesArea = new TextArea(notes.toString().trim());
 		notesArea.setEditable(false);
@@ -160,10 +170,14 @@ public class ControllerCuratorHome {
 		dialog.getDialogPane().setContent(content);
 
 		Optional<ButtonType> result = dialog.showAndWait();
-		if (result.isEmpty() || result.get() != SAVE) return;
+		if (result.isEmpty() || result.get() != SAVE) {
+			return;
+		}
 
 		String error = LessonsLearned.validateTitle(titleField.getText());
-		if (error.isEmpty()) error = LessonsLearned.validateDescription(descriptionArea.getText());
+		if (error.isEmpty()) {
+			error = LessonsLearned.validateDescription(descriptionArea.getText());
+		}
 		if (error.isEmpty()) {
 			lesson.setTitle(titleField.getText());
 			lesson.setDescription(descriptionArea.getText());
@@ -190,7 +204,9 @@ public class ControllerCuratorHome {
 		}
 
 		List<LessonsLearned> lessons = new ArrayList<>();
-		for (int id : ids) lessons.add(theDatabase.getLesson(id));
+		for (int id : ids) {
+			lessons.add(theDatabase.getLesson(id));
+		}
 		String error = EffortStatistics.validateMerge(lessons);
 		if (!error.isEmpty()) { showAlert("Merge Error", error); return; }
 
@@ -210,7 +226,9 @@ public class ControllerCuratorHome {
 		dialog.getDialogPane().setContent(content);
 
 		Optional<ButtonType> result = dialog.showAndWait();
-		if (result.isEmpty() || result.get() != SAVE) return;
+		if (result.isEmpty() || result.get() != SAVE) {
+			return;
+		}
 
 		error = theDatabase.mergeEffortStatistics(ids, visible.isSelected(), curatorName(),
 				LessonsLearned.ROLE_CURATOR);
@@ -233,7 +251,9 @@ public class ControllerCuratorHome {
 		List<LessonsLearned> withStats = new ArrayList<>();
 		for (int id : ids) {
 			LessonsLearned l = theDatabase.getLesson(id);
-			if (l != null && l.hasEffortStatistics()) withStats.add(l);
+			if (l != null && l.hasEffortStatistics()) {
+				withStats.add(l);
+			}
 		}
 		if (withStats.isEmpty()) {
 			showAlert("No Statistics", "None of the selected lessons has merged statistics yet. "
@@ -246,9 +266,10 @@ public class ControllerCuratorHome {
 		visible.setSelected(!withStats.get(0).isStatisticsVisible());
 
 		StringBuilder list = new StringBuilder();
-		for (LessonsLearned l : withStats)
+		for (LessonsLearned l : withStats) {
 			list.append("ID ").append(l.getId()).append(": ").append(l.getTitle()).append(" (now ")
 					.append(l.isStatisticsVisible() ? "visible" : "hidden").append(")\n");
+		}
 
 		VBox content = new VBox(8, new Label(list.toString().trim()), visible);
 		Dialog<ButtonType> dialog = newDialog("Show/Hide Statistics",
@@ -256,13 +277,17 @@ public class ControllerCuratorHome {
 		dialog.getDialogPane().setContent(content);
 
 		Optional<ButtonType> result = dialog.showAndWait();
-		if (result.isEmpty() || result.get() != SAVE) return;
+		if (result.isEmpty() || result.get() != SAVE) {
+			return;
+		}
 
 		String error = "";
 		for (LessonsLearned l : withStats) {
 			error = theDatabase.setStatisticsVisible(l.getId(), visible.isSelected(), curatorName(),
 					LessonsLearned.ROLE_CURATOR);
-			if (!error.isEmpty()) break;
+			if (!error.isEmpty()) {
+				break;
+			}
 		}
 		finish(error, "Statistics are now " + (visible.isSelected() ? "visible to" : "hidden from")
 				+ " the Contributor.");
@@ -280,7 +305,9 @@ public class ControllerCuratorHome {
 	 */
 	protected static void doLockLesson() {
 		LessonsLearned lesson = getSingleSelectedLesson();
-		if (lesson == null) return;
+		if (lesson == null) {
+			return;
+		}
 
 		CheckBox entire = new CheckBox("Lock the entire lesson (no edits, no new experience, no delete)");
 		entire.setSelected(lesson.isLessonLocked());
@@ -313,10 +340,16 @@ public class ControllerCuratorHome {
 		dialog.getDialogPane().setContent(content);
 
 		Optional<ButtonType> result = dialog.showAndWait();
-		if (result.isEmpty() || result.get() != SAVE) return;
+		if (result.isEmpty() || result.get() != SAVE) {
+			return;
+		}
 
 		List<String> chosen = new ArrayList<>();
-		for (CheckBox box : fieldBoxes) if (box.isSelected()) chosen.add(box.getText());
+		for (CheckBox box : fieldBoxes) {
+			if (box.isSelected()) {
+				chosen.add(box.getText());
+			}
+		}
 
 		String error = theDatabase.setLessonLocks(lesson.getId(), entire.isSelected(),
 				String.join(",", chosen), curatorName(), LessonsLearned.ROLE_CURATOR);
@@ -363,7 +396,9 @@ public class ControllerCuratorHome {
 			return null;
 		}
 		LessonsLearned lesson = theDatabase.getLesson(ids.get(0));
-		if (lesson == null) showAlert("Error", "That lesson no longer exists.");
+		if (lesson == null) {
+			showAlert("Error", "That lesson no longer exists.");
+		}
 		return lesson;
 	}
 
@@ -387,7 +422,9 @@ public class ControllerCuratorHome {
 		dialog.setTitle(title);
 		dialog.setHeaderText(header);
 		dialog.getDialogPane().getButtonTypes().addAll(SAVE, ButtonType.CANCEL);
-		if (ViewCuratorHome.theStage != null) dialog.initOwner(ViewCuratorHome.theStage);
+		if (ViewCuratorHome.theStage != null) {
+			dialog.initOwner(ViewCuratorHome.theStage);
+		}
 		return dialog;
 	}
 

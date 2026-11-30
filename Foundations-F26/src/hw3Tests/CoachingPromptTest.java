@@ -1,6 +1,14 @@
 package hw3Tests;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -296,6 +304,7 @@ class CoachingPromptTest {
 			() -> assertEquals(STAFF, read.getUpdatedBy()));
 	}
 
+	
 	@Test
 	@DisplayName("CP1: Admin counts as staff")
 	void adminIsStaff() {
@@ -310,6 +319,7 @@ class CoachingPromptTest {
 		assertEquals(0, db.getAllPrompts().size());
 	}
 
+
 	@Test
 	@DisplayName("CP5: a duplicate prompt is refused")
 	void duplicateRefused() {
@@ -318,6 +328,7 @@ class CoachingPromptTest {
 		assertTrue(error.contains("already exists"), error);
 		assertEquals(1, db.getAllPrompts().size());
 	}
+
 
 	@ParameterizedTest(name = "CP6: role \"{0}\" cannot create a prompt")
 	@ValueSource(strings = { "Contributor", "Student", "", "staff" })
@@ -328,6 +339,7 @@ class CoachingPromptTest {
 		assertTrue(error.contains("Only staff"), error);
 		assertEquals(0, db.getAllPrompts().size());
 	}
+
 
 	@Test
 	@DisplayName("CP6: a non-staff user cannot edit, turn off or delete a prompt")
@@ -345,6 +357,7 @@ class CoachingPromptTest {
 		assertTrue(stored.isEnabled());
 	}
 
+
 	@Test
 	@DisplayName("CP7: staff edit a prompt; the change and the editor are saved")
 	void staffEdit() {
@@ -358,6 +371,7 @@ class CoachingPromptTest {
 		assertEquals("40", read.getTriggerValue());
 		assertEquals("profKim", read.getUpdatedBy());
 	}
+
 
 	@Test
 	@DisplayName("CP7: an edit into a duplicate of another prompt is refused")
@@ -426,4 +440,6 @@ class CoachingPromptTest {
 		}
 		assertEquals(0, assertDoesNotThrow(() -> db.getAllPrompts()).size());
 	}
+	
+	
 }

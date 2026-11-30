@@ -78,6 +78,10 @@ public class Controller {
 	public static String getValidatedPassword() {
 		return thePassword;
 	}
+
+	protected static void clearValidatedPassword() {
+		thePassword = null;
+	}
 	
 	
 }

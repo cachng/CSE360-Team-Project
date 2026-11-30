@@ -30,7 +30,7 @@ public class SimpleJson {
 
 	/**
 	 * Creates a parser for one piece of text.
-	 * 
+	 *
 	 * @param s	the JSON text to parse
 	 */
 	private SimpleJson(String s) { this.s = s; }
@@ -45,12 +45,16 @@ public class SimpleJson {
 	 * @throws IllegalArgumentException	if the text is not valid JSON
 	 */
 	public static Object parse(String json) {
-		if (json == null) throw new IllegalArgumentException("No JSON to parse.");
+		if (json == null) {
+			throw new IllegalArgumentException("No JSON to parse.");
+		}
 		SimpleJson p = new SimpleJson(json);
 		p.skipSpaces();
 		Object value = p.readValue();
 		p.skipSpaces();
-		if (p.pos != p.s.length()) throw p.error("Unexpected text after the JSON value");
+		if (p.pos != p.s.length()) {
+			throw p.error("Unexpected text after the JSON value");
+		}
 		return value;
 	}
 
@@ -77,8 +81,11 @@ public class SimpleJson {
 				case '\b': sb.append("\\b"); break;
 				case '\f': sb.append("\\f"); break;
 				default:
-					if (c < 0x20) sb.append(String.format("\\u%04x", (int) c));
-					else sb.append(c);
+					if (c < 0x20) {
+						sb.append(String.format("\\u%04x", (int) c));
+					} else {
+						sb.append(c);
+					}
 				}
 			}
 		}
@@ -87,11 +94,13 @@ public class SimpleJson {
 
 	/**
 	 * Reads the value at the current position.
-	 * 
+	 *
 	 * @return the value
 	 */
 	private Object readValue() {
-		if (pos >= s.length()) throw error("Unexpected end of JSON");
+		if (pos >= s.length()) {
+			throw error("Unexpected end of JSON");
+		}
 		char c = s.charAt(pos);
 		switch (c) {
 		case '{': return readObject();
@@ -101,14 +110,16 @@ public class SimpleJson {
 		case 'f': expectWord("false"); return Boolean.FALSE;
 		case 'n': expectWord("null"); return null;
 		default:
-			if (c == '-' || Character.isDigit(c)) return readNumber();
+			if (c == '-' || Character.isDigit(c)) {
+				return readNumber();
+			}
 			throw error("Unexpected character '" + c + "'");
 		}
 	}
 
 	/**
 	 * Reads an object starting at the current '{'.
-	 * 
+	 *
 	 * @return the object's properties, in order
 	 */
 	private Map<String, Object> readObject() {
@@ -118,7 +129,9 @@ public class SimpleJson {
 		if (peek() == '}') { pos++; return map; }
 		while (true) {
 			skipSpaces();
-			if (peek() != '"') throw error("Expected a property name");
+			if (peek() != '"') {
+				throw error("Expected a property name");
+			}
 			String key = readString();
 			skipSpaces();
 			expect(':');
@@ -126,14 +139,18 @@ public class SimpleJson {
 			map.put(key, readValue());
 			skipSpaces();
 			char c = next();
-			if (c == '}') return map;
-			if (c != ',') throw error("Expected ',' or '}'");
+			if (c == '}') {
+				return map;
+			}
+			if (c != ',') {
+				throw error("Expected ',' or '}'");
+			}
 		}
 	}
 
 	/**
 	 * Reads an array starting at the current '['.
-	 * 
+	 *
 	 * @return the array's items
 	 */
 	private List<Object> readArray() {
@@ -146,14 +163,18 @@ public class SimpleJson {
 			list.add(readValue());
 			skipSpaces();
 			char c = next();
-			if (c == ']') return list;
-			if (c != ',') throw error("Expected ',' or ']'");
+			if (c == ']') {
+				return list;
+			}
+			if (c != ',') {
+				throw error("Expected ',' or ']'");
+			}
 		}
 	}
 
 	/**
 	 * Reads a string starting at the current quote, decoding escapes.
-	 * 
+	 *
 	 * @return the decoded string
 	 */
 	private String readString() {
@@ -161,7 +182,9 @@ public class SimpleJson {
 		StringBuilder sb = new StringBuilder();
 		while (true) {
 			char c = next();
-			if (c == '"') return sb.toString();
+			if (c == '"') {
+				return sb.toString();
+			}
 			if (c != '\\') { sb.append(c); continue; }
 			char e = next();
 			switch (e) {
@@ -174,7 +197,9 @@ public class SimpleJson {
 			case 'r': sb.append('\r'); break;
 			case 't': sb.append('\t'); break;
 			case 'u':
-				if (pos + 4 > s.length()) throw error("Bad unicode escape");
+				if (pos + 4 > s.length()) {
+					throw error("Bad unicode escape");
+				}
 				sb.append((char) Integer.parseInt(s.substring(pos, pos + 4), 16));
 				pos += 4;
 				break;
@@ -185,12 +210,14 @@ public class SimpleJson {
 
 	/**
 	 * Reads a number at the current position.
-	 * 
+	 *
 	 * @return the number
 	 */
 	private Double readNumber() {
 		int start = pos;
-		while (pos < s.length() && "+-0123456789.eE".indexOf(s.charAt(pos)) >= 0) pos++;
+		while (pos < s.length() && "+-0123456789.eE".indexOf(s.charAt(pos)) >= 0) {
+			pos++;
+		}
 		try {
 			return Double.valueOf(s.substring(start, pos));
 		} catch (NumberFormatException e) {
@@ -200,36 +227,42 @@ public class SimpleJson {
 
 	/**
 	 * Reads an exact word such as true, false, or null.
-	 * 
+	 *
 	 * @param word	the word expected at the current position
 	 */
 	private void expectWord(String word) {
-		if (!s.startsWith(word, pos)) throw error("Expected " + word);
+		if (!s.startsWith(word, pos)) {
+			throw error("Expected " + word);
+		}
 		pos += word.length();
 	}
 
 	/**
 	 * Reads one expected character.
-	 * 
+	 *
 	 * @param c	the character expected at the current position
 	 */
 	private void expect(char c) {
-		if (next() != c) throw error("Expected '" + c + "'");
+		if (next() != c) {
+			throw error("Expected '" + c + "'");
+		}
 	}
 
 	/**
 	 * Looks at the current character without moving past it.
-	 * 
+	 *
 	 * @return the current character
 	 */
 	private char peek() {
-		if (pos >= s.length()) throw error("Unexpected end of JSON");
+		if (pos >= s.length()) {
+			throw error("Unexpected end of JSON");
+		}
 		return s.charAt(pos);
 	}
 
 	/**
 	 * Reads the current character and moves past it.
-	 * 
+	 *
 	 * @return the character that was read
 	 */
 	private char next() {
@@ -240,14 +273,16 @@ public class SimpleJson {
 
 	/** Moves past any spaces, tabs, and line breaks. */
 	private void skipSpaces() {
-		while (pos < s.length() && Character.isWhitespace(s.charAt(pos))) pos++;
+		while (pos < s.length() && Character.isWhitespace(s.charAt(pos))) {
+			pos++;
+		}
 	}
 
 	/**
 	 * Builds a parse error that says where in the text it happened.
-	 * 
+	 *
 	 * @param message	what went wrong
-	 * 
+	 *
 	 * @return the exception to throw
 	 */
 	private IllegalArgumentException error(String message) {

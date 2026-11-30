@@ -50,28 +50,28 @@ public class RefinementSuggestion {
 
 	/**
 	 * Returns the suggested title.
-	 * 
+	 *
 	 * @return the suggested title
 	 */
 	public String getTitle() { return title; }
 
 	/**
 	 * Returns the suggested description.
-	 * 
+	 *
 	 * @return the suggested description
 	 */
 	public String getDescription() { return description; }
 
 	/**
 	 * Returns the changes the AI made, one per line.
-	 * 
+	 *
 	 * @return the changes the AI made, one per line
 	 */
 	public List<String> getChanges() { return changes; }
 
 	/**
 	 * Returns advice the Curator may want to act on.
-	 * 
+	 *
 	 * @return advice the Curator may want to act on
 	 */
 	public List<String> getAdvice() { return advice; }

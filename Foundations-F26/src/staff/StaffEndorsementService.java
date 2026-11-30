@@ -2,19 +2,19 @@ package staff;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Title: StaffEndorsementService
- * 
+ *
  * Description: Handles the logic for staff members (TAs and Instructors) to review,
  * endorse, or revoke endorsements on student lessons.
  * It checks user permissions, makes sure review notes are valid, and keeps track
  * of which lessons are currently endorsed.
- * 
+ *
  * Author: Samuel Joseph (Team 37)
  */
 public class StaffEndorsementService {
@@ -33,20 +33,22 @@ public class StaffEndorsementService {
 
     /**
      * Checks if the user is allowed to endorse lessons.
-     * 
+     *
      * @param actingRole the role of the user (e.g., Staff, Admin, Contributor)
      * @return true if the user is Staff or Admin, false otherwise
      */
     public boolean isAuthorizedStaff(String actingRole) {
         // Rationale: We only want teaching staff and admins grading and endorsing posts.
         // Regular student contributors should not be able to endorse their own posts.
-        if (actingRole == null) return false;
+        if (actingRole == null) {
+			return false;
+		}
         return ROLE_STAFF.equalsIgnoreCase(actingRole.trim()) || ROLE_ADMIN.equalsIgnoreCase(actingRole.trim());
     }
 
     /**
      * Checks if the review notes are between 1 and 2000 characters.
-     * 
+     *
      * @param notes the feedback notes from the reviewer
      * @return empty string if valid, or an error message if invalid
      */
@@ -64,7 +66,7 @@ public class StaffEndorsementService {
 
     /**
      * Endorses a lesson if the user has permission and the inputs are valid.
-     * 
+     *
      * @param lessonId the ID of the lesson being endorsed
      * @param actingUser the username of the staff reviewer
      * @param actingRole the role of the reviewer (must be Staff or Admin)
@@ -100,7 +102,7 @@ public class StaffEndorsementService {
 
     /**
      * Removes an endorsement if a lesson becomes outdated.
-     * 
+     *
      * @param lessonId the ID of the lesson whose endorsement is being revoked
      * @param actingUser username of the staff member revoking it
      * @param actingRole role of the user revoking it (must be Staff or Admin)
@@ -136,7 +138,7 @@ public class StaffEndorsementService {
 
     /**
      * Gets the endorsement info for a lesson.
-     * 
+     *
      * @param lessonId the lesson ID to look up
      * @return the LessonEndorsement record, or null if not endorsed
      */
@@ -146,7 +148,7 @@ public class StaffEndorsementService {
 
     /**
      * Returns a list of all lesson IDs that currently have a staff endorsement.
-     * 
+     *
      * @return list of integer lesson IDs that are currently endorsed
      */
     public List<Integer> getEndorsedLessonIds() {

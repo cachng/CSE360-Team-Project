@@ -127,8 +127,12 @@ public class CoachingPrompt {
 		// Store one spelling of each setting (" 50 " -> "50", "exam" -> "EXAM") so the duplicate
 		// check and the matching code never have to worry about spaces or case.
 		String v = value == null ? "" : value.trim();
-		if (trigger == Trigger.SHORTER_THAN) v = String.valueOf(Integer.parseInt(v));
-		if (trigger == Trigger.CATEGORY_IS) v = v.toUpperCase();
+		if (trigger == Trigger.SHORTER_THAN) {
+			v = String.valueOf(Integer.parseInt(v));
+		}
+		if (trigger == Trigger.CATEGORY_IS) {
+			v = v.toUpperCase();
+		}
 		this.triggerValue = v;
 	}
 
@@ -147,7 +151,9 @@ public class CoachingPrompt {
 	public void setUpdatedBy(String updatedBy) { this.updatedBy = updatedBy == null ? "" : updatedBy; }
 
 	private static void check(String error) {
-		if (!error.isEmpty()) throw new IllegalArgumentException(error);
+		if (!error.isEmpty()) {
+			throw new IllegalArgumentException(error);
+		}
 	}
 
 	/*-********************************************************************************************
@@ -166,10 +172,12 @@ public class CoachingPrompt {
 	 * @return "" if valid, else a helpful error message
 	 */
 	public static String validateText(String text) {
-		if (text == null || text.trim().isEmpty())
+		if (text == null || text.trim().isEmpty()) {
 			return "Prompt text cannot be empty.";
-		if (text.trim().length() > TEXT_MAX)
+		}
+		if (text.trim().length() > TEXT_MAX) {
 			return "Prompt text cannot be longer than " + TEXT_MAX + " characters.";
+		}
 		return "";
 	}
 
@@ -186,15 +194,19 @@ public class CoachingPrompt {
 	 * @return "" if valid, else a helpful error message
 	 */
 	public static String validateRule(LessonField field, Trigger trigger, String value) {
-		if (field == null)
+		if (field == null) {
 			return "Choose the lesson field the prompt is about: " + Arrays.toString(LessonField.values());
-		if (trigger == null)
+		}
+		if (trigger == null) {
 			return "Choose when the prompt appears: " + Arrays.toString(Trigger.values());
+		}
 		String v = value == null ? "" : value.trim();
 		switch (trigger) {
 		case EMPTY:
 			// A setting here would suggest it does something; refuse it so staff are not misled.
-			if (!v.isEmpty()) return "An EMPTY prompt takes no setting.";
+			if (!v.isEmpty()) {
+				return "An EMPTY prompt takes no setting.";
+			}
 			return "";
 		case SHORTER_THAN:
 			int length;
@@ -203,16 +215,19 @@ public class CoachingPrompt {
 			} catch (NumberFormatException e) {
 				return "SHORTER_THAN needs a whole number of characters.";
 			}
-			if (length < LENGTH_MIN || length > LENGTH_MAX)
+			if (length < LENGTH_MIN || length > LENGTH_MAX) {
 				return "SHORTER_THAN must be between " + LENGTH_MIN + " and " + LENGTH_MAX + ".";
+			}
 			return "";
 		case CATEGORY_IS:
 			// The category is chosen in the category box, so a CATEGORY_IS prompt shown beside
 			// any other field would appear next to the wrong box.
-			if (field != LessonField.CATEGORY)
+			if (field != LessonField.CATEGORY) {
 				return "CATEGORY_IS can only be used on the CATEGORY field.";
-			if (LessonsLearned.parseCategory(v) == null)
+			}
+			if (LessonsLearned.parseCategory(v) == null) {
 				return "CATEGORY_IS needs one of: " + Arrays.toString(LessonsLearned.Category.values());
+			}
 			return "";
 		default:
 			return "Unknown trigger.";
@@ -229,10 +244,14 @@ public class CoachingPrompt {
 	 * @return "" if valid, else a helpful error message
 	 */
 	public static String validatePrompt(CoachingPrompt prompt) {
-		if (prompt == null) return "Prompt cannot be null.";
+		if (prompt == null) {
+			return "Prompt cannot be null.";
+		}
 		String error = validateText(prompt.getText());
-		if (error.isEmpty()) error = validateRule(prompt.getField(), prompt.getTrigger(),
-				prompt.getTriggerValue());
+		if (error.isEmpty()) {
+			error = validateRule(prompt.getField(), prompt.getTrigger(),
+					prompt.getTriggerValue());
+		}
 		return error;
 	}
 
@@ -270,7 +289,9 @@ public class CoachingPrompt {
 	public boolean matches(String fieldText) {
 		// The form hands over raw box text, so null and spaces both mean "nothing typed yet".
 		String t = fieldText == null ? "" : fieldText.trim();
-		if (trigger == null) return false;
+		if (trigger == null) {
+			return false;
+		}
 		switch (trigger) {
 		case EMPTY:
 			return t.isEmpty();

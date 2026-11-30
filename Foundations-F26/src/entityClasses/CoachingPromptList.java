@@ -34,7 +34,9 @@ public class CoachingPromptList {
 	 * @param prompt is the prompt to add
 	 */
 	public void add(CoachingPrompt prompt) {
-		if (prompt == null) throw new IllegalArgumentException("Cannot add a null prompt.");
+		if (prompt == null) {
+			throw new IllegalArgumentException("Cannot add a null prompt.");
+		}
 		prompts.add(prompt);
 	}
 
@@ -51,7 +53,11 @@ public class CoachingPromptList {
 	 * @return the prompt, or null if it is not in this list
 	 */
 	public CoachingPrompt getById(int id) {
-		for (CoachingPrompt p : prompts) if (p.getId() == id) return p;
+		for (CoachingPrompt p : prompts) {
+			if (p.getId() == id) {
+				return p;
+			}
+		}
 		return null;
 	}
 
@@ -85,12 +91,16 @@ public class CoachingPromptList {
 	public CoachingPromptList promptsFor(Map<LessonField, String> draft) {
 		CoachingPromptList shown = new CoachingPromptList();
 		for (CoachingPrompt p : prompts) {
-			if (!p.isEnabled()) continue;
+			if (!p.isEnabled()) {
+				continue;
+			}
 			String text = draft == null ? null : draft.get(p.getField());
 			// Prompts are advice only and must never stop a student from saving a lesson, so a
 			// prompt that cannot be checked is left out rather than allowed to throw.
 			try {
-				if (p.matches(text)) shown.add(p);
+				if (p.matches(text)) {
+					shown.add(p);
+				}
 			} catch (RuntimeException e) {
 				continue;
 			}
