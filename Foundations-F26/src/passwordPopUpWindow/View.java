@@ -60,7 +60,6 @@ public class View {
 	static protected Label noInputFound = new Label();			// user's input
 	static private TextFlow errPassword;
 	static protected Text errPasswordPart1 = new Text();		// This contains the user's input
-	static protected Text errPasswordPart2 = new Text();		// This is the up arrow
 	static protected Label errPasswordPart3 = new Label();		// This is the concatenation of the two
 
     /* 
@@ -168,11 +167,8 @@ public class View {
 		// Error Message components for the Password
 		errPasswordPart1.setFill(Color.BLACK);		// The user input is copied for this part
 	    errPasswordPart1.setFont(Font.font("Arial", FontPosture.REGULAR, 18));
-	    
-	    errPasswordPart2.setFill(Color.RED);		// A red up arrow is added next
-	    errPasswordPart2.setFont(Font.font("Arial", FontPosture.REGULAR, 24));
-		
-	    errPassword = new TextFlow(errPasswordPart1, errPasswordPart2);
+	
+	    errPassword = new TextFlow(errPasswordPart1);
 		errPassword.setMinWidth(WINDOW_WIDTH-10);	// The two parts are merged into one
 		errPassword.setLayoutX(22);					// and positioned directly below the text
 		errPassword.setLayoutY(70);					// input field
@@ -230,6 +226,8 @@ public class View {
 	 * @param theRoot Pane to setup the View
 	 */
 	static public void setupView(Pane theRoot) {
+		Controller.clearValidatedPassword();
+		text_Password = new TextField();
 		theView = new View(theRoot);
 	}
 	

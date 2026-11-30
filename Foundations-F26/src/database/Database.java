@@ -1,54 +1,77 @@
 package database;
 
-import java.sql.*;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+<<<<<<< Updated upstream
 import java.util.UUID;
 
+=======
+import java.util.Map;
+import java.util.UUID;
+
+import entityClasses.CoachingPrompt;
+import entityClasses.CoachingPromptList;
+import entityClasses.EffortStatistics;
+>>>>>>> Stashed changes
 import entityClasses.LessonsLearned;
 import entityClasses.LessonsLearnedList;
 import entityClasses.User;
 
 /*******
  * <p> Title: Database Class. </p>
- * 
+ *
  * <p> Description: This is an in-memory database built on H2.  Detailed documentation of H2 can
  * be found at https://www.h2database.com/html/main.html (Click on "PDF (2MB)" on the l3ft side
  * of the page under the heading "Reference" for a PDF of 438 pages.)  This class leverages H2
  * and provides numerous special supporting methods.
  * </p>
- * 
+ *
  * <p> Copyright: Lynn Robert Carter © 2025 </p>
- * 
+ *
  * @author Lynn Robert Carter
+<<<<<<< Updated upstream
  * @author Project Team 37
  * 
  * @version 2.00		2025-04-29 Updated and expanded from the version produce by Pravalika 
+=======
+ *
+ * @version 2.00		2025-04-29 Updated and expanded from the version produce by Pravalika
+>>>>>>> Stashed changes
  * 							Mukkiri and Ishwarya Hidkimath Basavaraj
  * @version 2.01		2025-12-17 Minor updates for Spring 2026
- * 
+ *
  * @version 3 2026-10-26 Updated to include Contributors CRUD by Cardin
+<<<<<<< Updated upstream
+=======
+ *
+ * @version 4 2026-11-11 Invitation codes now have a deadline and expire (Cardin, TP3)
+>>>>>>> Stashed changes
  */
 
 /*
  * The Database class is responsible for establishing and managing the connection to the database,
- * and performing operations such as user registration, login validation, handling invitation 
+ * and performing operations such as user registration, login validation, handling invitation
  * codes, and numerous other database related functions.
  */
 
 public class Database {
 
-	// JDBC driver name and database URL 
-	static final String JDBC_DRIVER = "org.h2.Driver";   
-	static final String DB_URL = "jdbc:h2:~/FoundationDatabase";  
+	// JDBC driver name and database URL
+	static final String JDBC_DRIVER = "org.h2.Driver";
+	static final String DB_URL = "jdbc:h2:~/FoundationDatabase";
 
-	//  Database credentials 
-	static final String USER = "sa"; 
-	static final String PASS = ""; 
+	//  Database credentials
+	static final String USER = "sa";
+	static final String PASS = "";
 
 	//  Shared variables used within this class
 	private Connection connection = null;		// Singleton to access the database 
@@ -70,7 +93,11 @@ public class Database {
 =======
 	private boolean currentCurator;
 	private boolean tempPassword;
+<<<<<<< Updated upstream
 	private String  temporaryPassword;
+=======
+	private String TemporaryPassword;
+>>>>>>> Stashed changes
 
 	/** Number of days an invitation stays valid when no deadline is given (used by the GUI). */
 	public static final int DEFAULT_INVITATION_DAYS = 7;
@@ -78,30 +105,53 @@ public class Database {
 
 	/*******
 	 * <p> Method: Database </p>
-	 * 
+	 *
 	 * <p> Description: The default constructor used to establish this singleton object.</p>
-	 * 
+	 *
 	 */
-	
+
 	public Database () {
 		
 	}
+<<<<<<< Updated upstream
 	
 	
+=======
+
+
+	/*******
+	 * <p> Method: Database(String url) </p>
+	 *
+	 * <p> Description: Used by the HW3 tests to open a separate H2 database, so the tests never
+	 * 		change the real ~/FoundationDatabase file.</p>
+	 *
+	 * @param url is the JDBC URL of the database to open, e.g. jdbc:h2:mem:hw3test
+	 */
+	public Database (String url) {
+		dbUrl = url;
+	}
+
+
+>>>>>>> Stashed changes
 /*******
  * <p> Method: connectToDatabase </p>
- * 
+ *
  * <p> Description: Used to establish the in-memory instance of the H2 database from secondary
  *		storage.</p>
  *
  * @throws SQLException when the DriverManager is unable to establish a connection
- * 
+ *
  */
 	public void connectToDatabase() throws SQLException {
 		try {
 			Class.forName(JDBC_DRIVER); // Load the JDBC driver
+<<<<<<< Updated upstream
 			connection = DriverManager.getConnection(DB_URL, USER, PASS);
 			statement = connection.createStatement(); 
+=======
+			connection = DriverManager.getConnection(dbUrl, USER, PASS);
+			statement = connection.createStatement();
+>>>>>>> Stashed changes
 			// You can use this command to clear the database and restart from fresh.
 			//statement.execute("DROP ALL OBJECTS");
 
@@ -111,12 +161,12 @@ public class Database {
 		}
 	}
 
-	
+
 /*******
  * <p> Method: createTables </p>
- * 
+ *
  * <p> Description: Used to create new instances of the two database tables used by this class.</p>
- * 
+ *
  */
 	private void createTables() throws SQLException {
 		// Create the user database
@@ -131,9 +181,15 @@ public class Database {
 				+ "emailAddress VARCHAR(255), "
 				+ "adminRole BOOL DEFAULT FALSE, "
 				+ "contributorRole BOOL DEFAULT FALSE, "
+<<<<<<< Updated upstream
 				+ "newRole2 BOOL DEFAULT FALSE)"
 				+ "tempPassword BOOL DEFAULT FALSE)"
 				+ "TemporaryPassword DEFAULT NULL";
+=======
+				+ "newRole2 BOOL DEFAULT FALSE, "
+				+ "tempPassword BOOL DEFAULT FALSE, "
+				+ "TemporaryPassword VARCHAR(255) DEFAULT NULL)";
+>>>>>>> Stashed changes
 		statement.execute(userTable);
 <<<<<<< Updated upstream
 =======
@@ -146,13 +202,26 @@ public class Database {
 		statement.execute("ALTER TABLE userDB ADD COLUMN IF NOT EXISTS tempPassword BOOL DEFAULT FALSE");
 		statement.execute("ALTER TABLE userDB ADD COLUMN IF NOT EXISTS TemporaryPassword String DEFAULT NULL");
 		
+		// TP3: tempPassword correction. Added with ALTER so databases created before TP3 still work.
+		statement.execute("ALTER TABLE userDB ADD COLUMN IF NOT EXISTS tempPassword BOOL DEFAULT FALSE");
+		statement.execute("ALTER TABLE userDB ADD COLUMN IF NOT EXISTS TemporaryPassword VARCHAR(255) DEFAULT NULL");
+
 		// Create the invitation codes table
 		String invitationCodesTable = "CREATE TABLE IF NOT EXISTS InvitationCodes ("
 		        + "code VARCHAR(10) PRIMARY KEY, "
 		        + "emailAddress VARCHAR(255), "
 		        + "role VARCHAR(255))";
 	    statement.execute(invitationCodesTable);
+<<<<<<< Updated upstream
 	    
+=======
+
+	    // Add the deadline column.  "IF NOT EXISTS" lets this run safely on databases created
+	    // before deadlines existed, because CREATE TABLE IF NOT EXISTS will not add new columns
+	    // to a table that is already there.
+	    statement.execute("ALTER TABLE InvitationCodes ADD COLUMN IF NOT EXISTS deadline TIMESTAMP");
+
+>>>>>>> Stashed changes
 	    // Create the lessons learned table (core fields, locking, and experience information)
 	    String lessonsTable = "CREATE TABLE IF NOT EXISTS lessonsDB ("
 	            + "id INT AUTO_INCREMENT PRIMARY KEY, "
@@ -190,8 +259,9 @@ public class Database {
 	    		"statEffortSummary VARCHAR(2000) DEFAULT ''",
 	    		"statsVisible BOOL DEFAULT FALSE"
 	    };
-	    for (String column : curatorColumns)
-	    	statement.execute("ALTER TABLE lessonsDB ADD COLUMN IF NOT EXISTS " + column);
+	    for (String column : curatorColumns) {
+			statement.execute("ALTER TABLE lessonsDB ADD COLUMN IF NOT EXISTS " + column);
+		}
 
 	    // Create the coaching prompts table (TP3: Staff Automated Feedback & AI Coaching Prompts).
 	    // "trigger" is an SQL keyword, so the columns carry a "prompt" prefix.
@@ -210,11 +280,11 @@ public class Database {
 
 /*******
  * <p> Method: isDatabaseEmpty </p>
- * 
+ *
  * <p> Description: If the user database has no rows, true is returned, else false.</p>
- * 
+ *
  * @return true if the database is empty, else it returns false
- * 
+ *
  */
 	public boolean isDatabaseEmpty() {
 		String query = "SELECT COUNT(*) AS count FROM userDB";
@@ -228,15 +298,20 @@ public class Database {
 	    }
 		return true;
 	}
-	
-	
+
+
 /*******
+<<<<<<< Updated upstream
  * <p> Method: getNumberOfUsers() </p>
  * 
+=======
+ * <p> Method: getNumberOfUsers </p>
+ *
+>>>>>>> Stashed changes
  * <p> Description: Returns an integer .of the number of users currently in the user database. </p>
- * 
+ *
  * @return the number of user records in the database.
- * 
+ *
  */
 	public int getNumberOfUsers() {
 		String query = "SELECT COUNT(*) AS count FROM userDB";
@@ -253,17 +328,23 @@ public class Database {
 
 /*******
  * <p> Method: register(User user) </p>
- * 
+ *
  * <p> Description: Creates a new row in the database using the user parameter. </p>
- * 
+ *
  * @param user specifies a user object to be added to the database.
- * 
+ *
  * @throws SQLException when there is an issue creating the SQL command or executing it.
  */
 	public void register(User user) throws SQLException {
 		String insertUser = "INSERT INTO userDB (userName, password, firstName, middleName, "
+<<<<<<< Updated upstream
 				+ "lastName, preferredFirstName, emailAddress, adminRole, contributorRole, newRole2) "
 				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+=======
+				+ "lastName, preferredFirstName, emailAddress, adminRole, contributorRole, newRole2, "
+				+ "curatorRole, tempPassword, TemporaryPassword) "
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+>>>>>>> Stashed changes
 		try (PreparedStatement pstmt = connection.prepareStatement(insertUser)) {
 			currentUsername = user.getUserName();
 			pstmt.setString(1, currentUsername);
@@ -294,11 +375,25 @@ public class Database {
 			
 			currentNewRole2 = user.getNewRole2();
 			pstmt.setBoolean(10, currentNewRole2);
+<<<<<<< Updated upstream
 			
+=======
+
+			currentCurator = user.getCuratorRole();
+			pstmt.setBoolean(11, currentCurator);
+
+			tempPassword = user.hasTempPassword();
+			pstmt.setBoolean(12, tempPassword);
+
+			TemporaryPassword = user.getTempPassword();
+			pstmt.setString(13, TemporaryPassword);
+
+>>>>>>> Stashed changes
 			pstmt.executeUpdate();
 		}
 		
 	}
+<<<<<<< Updated upstream
 	
 	public boolean deleteUser(String username) {
 	    // Fetch user details first so we can log their role(s) upon deletion
@@ -323,16 +418,19 @@ public class Database {
 	    }
 	}
 	
+=======
+
+>>>>>>> Stashed changes
 /*******
  *  <p> Method: List getUserList() </p>
- *  
+ *
  *  <P> Description: Generate an List of Strings, one for each user in the database,
  *  starting with "Select User" at the start of the list. </p>
- *  
+ *
  *  @return a list of userNames found in the database.
  */
 	public List<String> getUserList () {
-		List<String> userList = new ArrayList<String>();
+		List<String> userList = new ArrayList<>();
 		userList.add("<Select a User>");
 		String query = "SELECT userName FROM userDB";
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
@@ -349,14 +447,14 @@ public class Database {
 
 /*******
  * <p> Method: boolean loginAdmin(User user) </p>
- * 
+ *
  * <p> Description: Check to see that a user with the specified username, password, and role
  * 		is the same as a row in the table for the username, password, and role. </p>
- * 
+ *
  * @param user specifies the specific user that should be logged in playing the Admin role.
- * 
+ *
  * @return true if the specified user has been logged in as an Admin else false.
- * 
+ *
  */
 	public boolean loginAdmin(User user){
 		// Validates an admin user's login credentials so the user can login in as an Admin.
@@ -366,14 +464,14 @@ public class Database {
 			pstmt.setString(1, user.getUserName());
 			pstmt.setString(2, user.getPassword());
 			ResultSet rs = pstmt.executeQuery();
-			return rs.next();	// If a row is returned, rs.next() will return true		
+			return rs.next();	// If a row is returned, rs.next() will return true
 		} catch  (SQLException e) {
 	        e.printStackTrace();
 	    }
 		return false;
 	}
-	
-	
+
+
 /*******
  * <p> Method: boolean loginContributor(User user) </p>
  * <p> Description: Check to see that a user with the specified username, password, and role is the same as a row in the table for the username, password, and role. </p>
@@ -395,14 +493,14 @@ public boolean loginContributor(User user) {
 
 	/*******
 	 * <p> Method: boolean loginRole2(User user) </p>
-	 * 
+	 *
 	 * <p> Description: Check to see that a user with the specified username, password, and role
 	 * 		is the same as a row in the table for the username, password, and role. </p>
-	 * 
+	 *
 	 * @param user specifies the specific user that should be logged in playing the Reviewer role.
-	 * 
+	 *
 	 * @return true if the specified user has been logged in as an Student else false.
-	 * 
+	 *
 	 */
 	// Validates a reviewer user's login credentials.
 	public boolean loginRole2(User user) {
@@ -418,8 +516,8 @@ public boolean loginContributor(User user) {
 		}
 		return false;
 	}
-	
-	
+
+
 	/*******
 <<<<<<< Updated upstream
 =======
@@ -450,22 +548,22 @@ public boolean loginContributor(User user) {
 	/*******
 >>>>>>> Stashed changes
 	 * <p> Method: boolean doesUserExist(User user) </p>
-	 * 
+	 *
 	 * <p> Description: Check to see that a user with the specified username is  in the table. </p>
-	 * 
+	 *
 	 * @param userName specifies the specific user that we want to determine if it is in the table.
-	 * 
+	 *
 	 * @return true if the specified user is in the table else false.
-	 * 
+	 *
 	 */
 	// Checks if a user already exists in the database based on their userName.
 	public boolean doesUserExist(String userName) {
 	    String query = "SELECT COUNT(*) FROM userDB WHERE userName = ?";
 	    try (PreparedStatement pstmt = connection.prepareStatement(query)) {
-	        
+
 	        pstmt.setString(1, userName);
 	        ResultSet rs = pstmt.executeQuery();
-	        
+
 	        if (rs.next()) {
 	            // If the count is greater than 0, the user exists
 	            return rs.getInt(1) > 0;
@@ -476,29 +574,45 @@ public boolean loginContributor(User user) {
 	    return false; // If an error occurs, assume user doesn't exist
 	}
 
-	
+
 	/*******
 	 * <p> Method: int getNumberOfRoles(User user) </p>
-	 * 
+	 *
 	 * <p> Description: Determine the number of roles a specified user plays. </p>
-	 * 
+	 *
 	 * @param user specifies the specific user that we want to determine if it is in the table.
-	 * 
+	 *
 	 * @return the number of roles this user plays (0 - 5).
-	 * 
-	 */	
+	 *
+	 */
 	// Get the number of roles that this user plays
 	public int getNumberOfRoles (User user) {
 		int numberOfRoles = 0;
+<<<<<<< Updated upstream
 		if (user.getAdminRole()) numberOfRoles++;
 		if (user.getContributor()) numberOfRoles++;
 		if (user.getNewRole2()) numberOfRoles++;
+=======
+		if (user.getAdminRole()) {
+			numberOfRoles++;
+		}
+		if (user.getContributor()) {
+			numberOfRoles++;
+		}
+		if (user.getNewRole2()) {
+			numberOfRoles++;
+		}
+		if (user.getCuratorRole()) {
+			numberOfRoles++;
+		}
+>>>>>>> Stashed changes
 		return numberOfRoles;
-	}	
+	}
 
-	
+
 	/*******
 	 * <p> Method: String generateInvitationCode(String emailAddress, String role) </p>
+<<<<<<< Updated upstream
 	 * 
 	 * <p> Description: Given an email address and a roles, this method establishes and invitation
 	 * code and adds a record to the InvitationCodes table.  When the invitation code is used, the
@@ -511,6 +625,19 @@ public boolean loginContributor(User user) {
 	 * 
 	 * @return the code of six characters so the new user can use it to securely setup an account.
 	 * 
+=======
+	 *
+	 * <p> Description: Given an email address and a role, this method creates an invitation code
+	 * that expires DEFAULT_INVITATION_DAYS days from now.  It keeps the original signature so the
+	 * existing invitation GUI does not need to change.</p>
+	 *
+	 * @param emailAddress specifies the email address for this new user.
+	 *
+	 * @param role specifies the role that this new user will play.
+	 *
+	 * @return the six-character code the new user enters to set up an account.
+	 *
+>>>>>>> Stashed changes
 	 */
 <<<<<<< Updated upstream
 	// Generates a new invitation code and inserts it into the database.
@@ -520,6 +647,7 @@ public boolean loginContributor(User user) {
 	public Boolean hasTempPassword(User user) {
 		return user.hasTempPassword();
 	}
+<<<<<<< Updated upstream
 	
 	public String getTempPassword(User user) {
 		if (hasTempPassword(user)) {
@@ -534,6 +662,47 @@ public boolean loginContributor(User user) {
 	public String generateInvitationCode(String emailAddress, String role) {
 	    String code = UUID.randomUUID().toString().substring(0, 6); // Generate a random 6-character code
 	    String query = "INSERT INTO InvitationCodes (code, emailaddress, role) VALUES (?, ?, ?)";
+=======
+
+
+	/*******
+	 * <p> Method: String generateInvitationCode(String emailAddress, String role,
+	 * 		LocalDateTime deadline, LocalDateTime now) </p>
+	 *
+	 * <p> Description: Creates an invitation code with a deadline for joining the system and adds
+	 * a record to the InvitationCodes table.  The code can be used until (but not at) the
+	 * deadline.  The current time is passed in rather than read from the clock so the deadline
+	 * rules can be tested exactly.</p>
+	 *
+	 * @param emailAddress specifies the email address for this new user.
+	 *
+	 * @param role specifies the role that this new user will play.
+	 *
+	 * @param deadline is the date and time after which the code can no longer be used.
+	 *
+	 * @param now is the current date and time.
+	 *
+	 * @return the six-character code, or null if the database could not store it.
+	 *
+	 * @throws IllegalArgumentException if the deadline is missing or is not in the future.
+	 */
+	public String generateInvitationCode(String emailAddress, String role,
+			LocalDateTime deadline, LocalDateTime now) {
+
+		// Every invitation must have a deadline (user story: "a deadline for joining the system")
+		if (deadline == null) {
+			throw new IllegalArgumentException("An invitation must have a deadline.");
+		}
+
+		// A deadline that is now or in the past would create a code that is already expired
+		if (!deadline.isAfter(now)) {
+			throw new IllegalArgumentException("The invitation deadline must be in the future.");
+		}
+
+	    String code = UUID.randomUUID().toString().substring(0, 6); // Random 6-character code
+	    String query = "INSERT INTO InvitationCodes (code, emailaddress, role, deadline) "
+	    		+ "VALUES (?, ?, ?, ?)";
+>>>>>>> Stashed changes
 
 	    try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 	        pstmt.setString(1, code);
@@ -545,15 +714,88 @@ public boolean loginContributor(User user) {
 	    }
 	    return code;
 	}
+<<<<<<< Updated upstream
+=======
 
-	
+
+	/*******
+	 * <p> Method: String validateInvitationCode(String code, LocalDateTime now) </p>
+	 *
+	 * <p> Description: Decides whether an invitation code can be used to create an account right
+	 * now.  A code is valid only if it exists and the current time is before its deadline.  An
+	 * expired code is removed from the table as soon as it is detected.  Codes created before
+	 * deadlines existed have no deadline and are treated as expired, so old codes cannot be used
+	 * forever (the safe choice for access control).</p>
+	 *
+	 * @param code is the six-character invitation code entered by the new user.
+	 *
+	 * @param now is the current date and time.
+	 *
+	 * @return an empty string if the code may be used, else a message to show the user.
+	 */
+	public String validateInvitationCode(String code, LocalDateTime now) {
+
+		// Empty input is rejected before touching the database
+		if (code == null || code.trim().isEmpty()) {
+			return "Please enter an invitation code.";
+		}
+
+		String query = "SELECT deadline FROM InvitationCodes WHERE code = ?";
+		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+			pstmt.setString(1, code.trim());
+			ResultSet rs = pstmt.executeQuery();
+
+			// No matching row: the code was never created, was already used, or was mistyped
+			if (!rs.next()) {
+				return "This invitation code is not valid.";
+			}
+
+			Timestamp deadline = rs.getTimestamp("deadline");
+
+			// Expired when there is no deadline, or when now is at or after the deadline
+			if (deadline == null || !now.isBefore(deadline.toLocalDateTime())) {
+				removeInvitationAfterUse(code.trim());
+				return "This invitation code has expired. Please ask an Admin for a new invitation.";
+			}
+			return "";
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return "Database error while checking the invitation code.";
+		}
+	}
+
+
+	/*******
+	 * <p> Method: int removeExpiredInvitations(LocalDateTime now) </p>
+	 *
+	 * <p> Description: Removes every invitation whose deadline has passed (or that has no
+	 * deadline), so expired invitations no longer appear in the list.  The GUI should call this
+	 * before showing the list of outstanding invitations.</p>
+	 *
+	 * @param now is the current date and time.
+	 *
+	 * @return the number of expired invitations removed, or -1 on a database error.
+	 */
+	public int removeExpiredInvitations(LocalDateTime now) {
+		String query = "DELETE FROM InvitationCodes WHERE deadline IS NULL OR deadline <= ?";
+		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+			pstmt.setTimestamp(1, Timestamp.valueOf(now));
+			return pstmt.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return -1;
+		}
+	}
+>>>>>>> Stashed changes
+
+
 	/*******
 	 * <p> Method: int getNumberOfInvitations() </p>
-	 * 
+	 *
 	 * <p> Description: Determine the number of outstanding invitations in the table.</p>
-	 *  
+	 *
 	 * @return the number of invitations in the table.
-	 * 
+	 *
 	 */
 	// Number of invitations in the database
 	public int getNumberOfInvitations() {
@@ -568,17 +810,17 @@ public boolean loginContributor(User user) {
 	    }
 		return 0;
 	}
-	
-	
+
+
 	/*******
 	 * <p> Method: boolean emailaddressHasBeenUsed(String emailAddress) </p>
-	 * 
+	 *
 	 * <p> Description: Determine if an email address has been user to establish a user.</p>
-	 * 
+	 *
 	 * @param emailAddress is a string that identifies a user in the table
-	 *  
+	 *
 	 * @return true if the email address is in the table, else return false.
-	 * 
+	 *
 	 */
 	// Check to see if an email address is already in the database
 	public boolean emailaddressHasBeenUsed(String emailAddress) {
@@ -596,17 +838,17 @@ public boolean loginContributor(User user) {
 	    }
 		return false;
 	}
-	
-	
+
+
 	/*******
 	 * <p> Method: String getRoleGivenAnInvitationCode(String code) </p>
-	 * 
+	 *
 	 * <p> Description: Get the role associated with an invitation code.</p>
-	 * 
+	 *
 	 * @param code is the 6 character String invitation code
-	 *  
+	 *
 	 * @return the role for the code or an empty string.
-	 * 
+	 *
 	 */
 	// Obtain the roles associated with an invitation code.
 	public String getRoleGivenAnInvitationCode(String code) {
@@ -623,16 +865,16 @@ public boolean loginContributor(User user) {
 	    return "";
 	}
 
-	
+
 	/*******
 	 * <p> Method: String getEmailAddressUsingCode (String code ) </p>
-	 * 
+	 *
 	 * <p> Description: Get the email addressed associated with an invitation code.</p>
-	 * 
+	 *
 	 * @param code is the 6 character String invitation code
-	 *  
+	 *
 	 * @return the email address for the code or an empty string.
-	 * 
+	 *
 	 */
 	// For a given invitation code, return the associated email address of an empty string
 	public String getEmailAddressUsingCode (String code ) {
@@ -648,15 +890,15 @@ public boolean loginContributor(User user) {
 	    }
 		return "";
 	}
-	
-	
+
+
 	/*******
 	 * <p> Method: void removeInvitationAfterUse(String code) </p>
-	 * 
+	 *
 	 * <p> Description: Remove an invitation record once it is used.</p>
-	 * 
+	 *
 	 * @param code is the 6 character String invitation code
-	 *  
+	 *
 	 */
 	// Remove an invitation using an email address once the user account has been setup
 	public void removeInvitationAfterUse(String code) {
@@ -682,40 +924,45 @@ public boolean loginContributor(User user) {
 	    }
 		return;
 	}
-	
+
 	/*******
 	 * <p> Method: void updatePassword(String userName, String newPassword) </p>
-	 * 
+	 *
 	 * <p> Description: Update the password of a user given that user's user name and the new
 	 *		password.</p>
-	 * 
+	 *
 	 * @param userName is the username of the user
-	 * 
+	 *
 	 * @param newPassword is the new password for the user
-	 *  
+	 *
 	 */
 	public void updatePassword(String userName, String newPassword) {
-	    String query = "UPDATE userDB SET password = ? WHERE userName = ?";
+	    String query = "UPDATE userDB SET password = ?, tempPassword = FALSE, TemporaryPassword = NULL WHERE userName = ?";
 	    try (PreparedStatement ps = connection.prepareStatement(query)) {
 	        ps.setString(1, newPassword);
 	        ps.setString(2, userName);
 	        ps.executeUpdate();
+	        if (userName != null && userName.equals(currentUsername)) {
+	            currentPassword = newPassword;
+	        }
+	        tempPassword = false;
+	        TemporaryPassword = null;
 	    } catch (SQLException e) {
 	        System.err.println("*** ERROR *** Database error trying to update password: " + e.getMessage());
 	        e.printStackTrace();
 	    }
 	}
-	
-	
+
+
 	/*******.
 	 * <p> Method: String getFirstName(String username) </p>
-	 * 
+	 *
 	 * <p> Description: Get the first name of a user given that user's username.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 * 
-	 * @return the first name of a user given that user's username 
-	 *  
+	 *
+	 * @return the first name of a user given that user's username
+	 *
 	 */
 	// Get the First Name
 	public String getFirstName(String username) {
@@ -723,28 +970,28 @@ public boolean loginContributor(User user) {
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 			pstmt.setString(1, username);
 	        ResultSet rs = pstmt.executeQuery();
-	        
+
 	        if (rs.next()) {
 	            return rs.getString("firstName"); // Return the first name if user exists
 	        }
-			
+
 	    } catch (SQLException e) {
 	        e.printStackTrace();
 	    }
 		return null;
 	}
-	
+
 
 	/*******
 	 * <p> Method: void updateFirstName(String username, String firstName) </p>
-	 * 
+	 *
 	 * <p> Description: Update the first name of a user given that user's username and the new
 	 *		first name.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 * 
+	 *
 	 * @param firstName is the new first name for the user
-	 *  
+	 *
 	 */
 	// update the first name
 	public void updateFirstName(String username, String firstName) {
@@ -759,16 +1006,16 @@ public boolean loginContributor(User user) {
 	    }
 	}
 
-	
+
 	/*******
 	 * <p> Method: String getMiddleName(String username) </p>
-	 * 
+	 *
 	 * <p> Description: Get the middle name of a user given that user's username.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 * 
-	 * @return the middle name of a user given that user's username 
-	 *  
+	 *
+	 * @return the middle name of a user given that user's username
+	 *
 	 */
 	// get the middle name
 	public String getMiddleName(String username) {
@@ -776,7 +1023,7 @@ public boolean loginContributor(User user) {
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 			pstmt.setString(1, username);
 	        ResultSet rs = pstmt.executeQuery();
-	        
+
 	        if (rs.next()) {
 	            return rs.getString("middleName"); // Return the middle name if user exists
 	        }
@@ -786,17 +1033,17 @@ public boolean loginContributor(User user) {
 		return null;
 	}
 
-	
+
 	/*******
 	 * <p> Method: void updateMiddleName(String username, String middleName) </p>
-	 * 
+	 *
 	 * <p> Description: Update the middle name of a user given that user's username and the new
 	 * 		middle name.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 *  
+	 *
 	 * @param middleName is the new middle name for the user
-	 *  
+	 *
 	 */
 	// update the middle name
 	public void updateMiddleName(String username, String middleName) {
@@ -810,17 +1057,17 @@ public boolean loginContributor(User user) {
 	        e.printStackTrace();
 	    }
 	}
-	
-	
+
+
 	/*******
 	 * <p> Method: String getLastName(String username) </p>
-	 * 
+	 *
 	 * <p> Description: Get the last name of a user given that user's username.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 * 
-	 * @return the last name of a user given that user's username 
-	 *  
+	 *
+	 * @return the last name of a user given that user's username
+	 *
 	 */
 	// get he last name
 	public String getLastName(String username) {
@@ -828,7 +1075,7 @@ public boolean loginContributor(User user) {
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 			pstmt.setString(1, username);
 	        ResultSet rs = pstmt.executeQuery();
-	        
+
 	        if (rs.next()) {
 	            return rs.getString("lastName"); // Return last name role if user exists
 	        }
@@ -837,18 +1084,18 @@ public boolean loginContributor(User user) {
 	    }
 		return null;
 	}
-	
-	
+
+
 	/*******
 	 * <p> Method: void updateLastName(String username, String lastName) </p>
-	 * 
+	 *
 	 * <p> Description: Update the middle name of a user given that user's username and the new
 	 * 		middle name.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 *  
+	 *
 	 * @param lastName is the new last name for the user
-	 *  
+	 *
 	 */
 	// update the last name
 	public void updateLastName(String username, String lastName) {
@@ -862,17 +1109,17 @@ public boolean loginContributor(User user) {
 	        e.printStackTrace();
 	    }
 	}
-	
-	
+
+
 	/*******
 	 * <p> Method: String getPreferredFirstName(String username) </p>
-	 * 
+	 *
 	 * <p> Description: Get the preferred first name of a user given that user's username.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 * 
-	 * @return the preferred first name of a user given that user's username 
-	 *  
+	 *
+	 * @return the preferred first name of a user given that user's username
+	 *
 	 */
 	// get the preferred first name
 	public String getPreferredFirstName(String username) {
@@ -880,28 +1127,28 @@ public boolean loginContributor(User user) {
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 			pstmt.setString(1, username);
 	        ResultSet rs = pstmt.executeQuery();
-	        
+
 	        if (rs.next()) {
 	            return rs.getString("firstName"); // Return the preferred first name if user exists
 	        }
-			
+
 	    } catch (SQLException e) {
 	        e.printStackTrace();
 	    }
 		return null;
 	}
-	
-	
+
+
 	/*******
 	 * <p> Method: void updatePreferredFirstName(String username, String preferredFirstName) </p>
-	 * 
+	 *
 	 * <p> Description: Update the preferred first name of a user given that user's username and
 	 * 		the new preferred first name.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 *  
+	 *
 	 * @param preferredFirstName is the new preferred first name for the user
-	 *  
+	 *
 	 */
 	// update the preferred first name of the user
 	public void updatePreferredFirstName(String username, String preferredFirstName) {
@@ -915,17 +1162,17 @@ public boolean loginContributor(User user) {
 	        e.printStackTrace();
 	    }
 	}
-	
-	
+
+
 	/*******
 	 * <p> Method: String getEmailAddress(String username) </p>
-	 * 
+	 *
 	 * <p> Description: Get the email address of a user given that user's username.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 * 
-	 * @return the email address of a user given that user's username 
-	 *  
+	 *
+	 * @return the email address of a user given that user's username
+	 *
 	 */
 	// get the email address
 	public String getEmailAddress(String username) {
@@ -933,28 +1180,28 @@ public boolean loginContributor(User user) {
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 			pstmt.setString(1, username);
 	        ResultSet rs = pstmt.executeQuery();
-	        
+
 	        if (rs.next()) {
 	            return rs.getString("emailAddress"); // Return the email address if user exists
 	        }
-			
+
 	    } catch (SQLException e) {
 	        e.printStackTrace();
 	    }
 		return null;
 	}
-	
-	
+
+
 	/*******
 	 * <p> Method: void updateEmailAddress(String username, String emailAddress) </p>
-	 * 
+	 *
 	 * <p> Description: Update the email address name of a user given that user's username and
 	 * 		the new email address.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 *  
+	 *
 	 * @param emailAddress is the new preferred first name for the user
-	 *  
+	 *
 	 */
 	// update the email address
 	public void updateEmailAddress(String username, String emailAddress) {
@@ -968,24 +1215,24 @@ public boolean loginContributor(User user) {
 	        e.printStackTrace();
 	    }
 	}
-	
-	
+
+
 	/*******
 	 * <p> Method: boolean getUserAccountDetails(String username) </p>
-	 * 
+	 *
 	 * <p> Description: Get all the attributes of a user given that user's username.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 * 
+	 *
 	 * @return true of the get is successful, else false
-	 *  
+	 *
 	 */
 	// get the attributes for a specified user
 	public boolean getUserAccountDetails(String username) {
 		String query = "SELECT * FROM userDB WHERE username = ?";
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 			pstmt.setString(1, username);
-	        ResultSet rs = pstmt.executeQuery();			
+	        ResultSet rs = pstmt.executeQuery();
 			rs.next();
 	    	currentUsername = rs.getString(2);
 	    	currentPassword = rs.getString(3);
@@ -997,27 +1244,34 @@ public boolean loginContributor(User user) {
 	    	currentAdminRole = rs.getBoolean(9);
 	    	currentContributor = rs.getBoolean(10);
 	    	currentNewRole2 = rs.getBoolean(11);
+<<<<<<< Updated upstream
+=======
+	    	currentCurator = rs.getBoolean("curatorRole");
+	    	tempPassword = rs.getBoolean("tempPassword");
+	    	TemporaryPassword = rs.getString("TemporaryPassword");
+	    	
+>>>>>>> Stashed changes
 			return true;
 	    } catch (SQLException e) {
 			return false;
 	    }
 	}
-	
-	
+
+
 	/*******
 	 * <p> Method: boolean updateUserRole(String username, String role, String value) </p>
-	 * 
+	 *
 	 * <p> Description: Update a specified role for a specified user's and set and update all the
 	 * 		current user attributes.</p>
-	 * 
+	 *
 	 * @param username is the username of the user
-	 *  
+	 *
 	 * @param role is string that specifies the role to update
-	 * 
+	 *
 	 * @param value is the string that specified TRUE or FALSE for the role
-	 * 
+	 *
 	 * @return true if the update was successful, else false
-	 *  
+	 *
 	 */
 	public boolean updateUserRole(String username, String role, String value) {
 	    if (role.compareTo("Admin") == 0) {
@@ -1026,34 +1280,43 @@ public boolean loginContributor(User user) {
 	            pstmt.setString(1, value);
 	            pstmt.setString(2, username);
 	            pstmt.executeUpdate();
-	            if (value.compareTo("true") == 0) currentAdminRole = true;
-	            else currentAdminRole = false;
+	            if (value.compareTo("true") == 0) {
+					currentAdminRole = true;
+				} else {
+					currentAdminRole = false;
+				}
 	            return true;
 	        } catch (SQLException e) {
 	            return false;
 	        }
-	    } 
+	    }
 	    else if (role.compareTo("Contributor") == 0 || role.compareTo("Role1") == 0) {
 	        String query = "UPDATE userDB SET contributorRole = ? WHERE username = ?";
 	        try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 	            pstmt.setString(1, value);
 	            pstmt.setString(2, username);
 	            pstmt.executeUpdate();
-	            if (value.compareTo("true") == 0) currentContributor = true;
-	            else currentContributor = false;
+	            if (value.compareTo("true") == 0) {
+					currentContributor = true;
+				} else {
+					currentContributor = false;
+				}
 	            return true;
 	        } catch (SQLException e) {
 	            return false;
 	        }
-	    } 
+	    }
 	    else if (role.compareTo("Role2") == 0) {
 	        String query = "UPDATE userDB SET newRole2 = ? WHERE username = ?";
 	        try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 	            pstmt.setString(1, value);
 	            pstmt.setString(2, username);
 	            pstmt.executeUpdate();
-	            if (value.compareTo("true") == 0) currentNewRole2 = true;
-	            else currentNewRole2 = false;
+	            if (value.compareTo("true") == 0) {
+					currentNewRole2 = true;
+				} else {
+					currentNewRole2 = false;
+				}
 	            return true;
 	        } catch (SQLException e) {
 	            return false;
@@ -1061,117 +1324,138 @@ public boolean loginContributor(User user) {
 	    }
 	    return false;
 	}
-	
-	
+
+
 	// Attribute getters for the current user
 	/*******
 	 * <p> Method: String getCurrentUsername() </p>
-	 * 
+	 *
 	 * <p> Description: Get the current user's username.</p>
-	 * 
+	 *
 	 * @return the username value is returned
-	 *  
+	 *
 	 */
-	public String getCurrentUsername() { return currentUsername;};
+	public String getCurrentUsername() { return currentUsername;}
 
-	
+
 	/*******
 	 * <p> Method: String getCurrentPassword() </p>
-	 * 
+	 *
 	 * <p> Description: Get the current user's password.</p>
-	 * 
+	 *
 	 * @return the password value is returned
-	 *  
+	 *
 	 */
-	public String getCurrentPassword() { return currentPassword;};
+	public String getCurrentPassword() { return currentPassword;}
 
-	
+
 	/*******
 	 * <p> Method: String getCurrentFirstName() </p>
-	 * 
+	 *
 	 * <p> Description: Get the current user's first name.</p>
-	 * 
+	 *
 	 * @return the first name value is returned
-	 *  
+	 *
 	 */
-	public String getCurrentFirstName() { return currentFirstName;};
+	public String getCurrentFirstName() { return currentFirstName;}
 
-	
+
 	/*******
 	 * <p> Method: String getCurrentMiddleName() </p>
-	 * 
+	 *
 	 * <p> Description: Get the current user's middle name.</p>
-	 * 
+	 *
 	 * @return the middle name value is returned
-	 *  
+	 *
 	 */
-	public String getCurrentMiddleName() { return currentMiddleName;};
+	public String getCurrentMiddleName() { return currentMiddleName;}
 
-	
+
 	/*******
 	 * <p> Method: String getCurrentLastName() </p>
-	 * 
+	 *
 	 * <p> Description: Get the current user's last name.</p>
-	 * 
+	 *
 	 * @return the last name value is returned
-	 *  
+	 *
 	 */
-	public String getCurrentLastName() { return currentLastName;};
+	public String getCurrentLastName() { return currentLastName;}
 
-	
+
 	/*******
 	 * <p> Method: String getCurrentPreferredFirstName( </p>
-	 * 
+	 *
 	 * <p> Description: Get the current user's preferred first name.</p>
-	 * 
+	 *
 	 * @return the preferred first name value is returned
-	 *  
+	 *
 	 */
-	public String getCurrentPreferredFirstName() { return currentPreferredFirstName;};
+	public String getCurrentPreferredFirstName() { return currentPreferredFirstName;}
 
-	
+
 	/*******
 	 * <p> Method: String getCurrentEmailAddress() </p>
-	 * 
+	 *
 	 * <p> Description: Get the current user's email address name.</p>
-	 * 
+	 *
 	 * @return the email address value is returned
-	 *  
+	 *
 	 */
-	public String getCurrentEmailAddress() { return currentEmailAddress;};
-
+	public String getCurrentEmailAddress() { return currentEmailAddress;}
 	
+	
+	public boolean hasTempPassword() {return tempPassword;}
+	
+	public String getTempPassword() {return TemporaryPassword;}
+
+	public boolean setTempPassword(String userName, String oneTimePassword) {
+	    String query = "UPDATE userDB SET TemporaryPassword = ?, tempPassword = TRUE WHERE userName = ?";
+	    try (PreparedStatement ps = connection.prepareStatement(query)) {
+	        ps.setString(1, oneTimePassword);
+	        ps.setString(2, userName);
+	        int rows = ps.executeUpdate();
+	        if (rows > 0 && userName != null && userName.equals(currentUsername)) {
+	            tempPassword = true;
+	            TemporaryPassword = oneTimePassword;
+	        }
+	        return rows > 0;
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	        return false;
+	    }
+	}
+
 	/*******
 	 * <p> Method: boolean getCurrentAdminRole() </p>
-	 * 
+	 *
 	 * <p> Description: Get the current user's Admin role attribute.</p>
-	 * 
+	 *
 	 * @return true if this user plays an Admin role, else false
-	 *  
+	 *
 	 */
-	public boolean getCurrentAdminRole() { return currentAdminRole;};
+	public boolean getCurrentAdminRole() { return currentAdminRole;}
 
-	
+
 	/*******
 	 * <p> Method: boolean getCurrentNewRole1() </p>
-	 * 
+	 *
 	 * <p> Description: Get the current user's Student role attribute.</p>
-	 * 
+	 *
 	 * @return true if this user plays a Student role, else false
-	 *  
+	 *
 	 */
-	public boolean getCurrentNewContributor() { return currentContributor;};
+	public boolean getCurrentNewContributor() { return currentContributor;}
 
-	
+
 	/*******
 	 * <p> Method: boolean getCurrentNewRole2() </p>
-	 * 
+	 *
 	 * <p> Description: Get the current user's Reviewer role attribute.</p>
-	 * 
+	 *
 	 * @return true if this user plays a Reviewer role, else false
-	 *  
+	 *
 	 */
-	public boolean getCurrentNewRole2() { return currentNewRole2;};
+	public boolean getCurrentNewRole2() { return currentNewRole2;}
 
 <<<<<<< Updated upstream
 =======
@@ -1184,30 +1468,36 @@ public boolean loginContributor(User user) {
 	 * @return true if this user plays the Curator role, else false
 	 */
 	public boolean getCurrentCuratorRole() { return currentCurator;}
+<<<<<<< Updated upstream
 	
 	public boolean hasTempPassword() {return tempPassword;}
+=======
+>>>>>>> Stashed changes
 
 >>>>>>> Stashed changes
 	/*******
 	 * <p> Method: String createLesson(LessonsLearned lesson) </p>
-	 * 
+	 *
 	 * <p> Description: Validates a lesson, confirms its author is an existing user, and inserts
 	 * 		it into the lessonsDB table. On success the database-assigned id is stored in the
 	 * 		lesson object.  An error message is returned instead of throwing so the caller can
 	 * 		show it directly to the user.</p>
-	 * 
+	 *
 	 * @param lesson specifies the lesson to be stored.
-	 * 
+	 *
 	 * @return an empty string if the lesson was created, else a helpful error message.
 	 */
 	public String createLesson(LessonsLearned lesson) {
 		String error = LessonsLearned.validateLesson(lesson);
-		if (!error.isEmpty()) return error;
-		
+		if (!error.isEmpty()) {
+			return error;
+		}
+
 		// Only the database can see the user table, so this check lives here
-		if (!doesUserExist(lesson.getAuthor()))
+		if (!doesUserExist(lesson.getAuthor())) {
 			return "Author '" + lesson.getAuthor() + "' is not an existing user.";
-		
+		}
+
 		String insert = "INSERT INTO lessonsDB (title, description, author, category, "
 				+ "moduleNumber, dateCreated, dateUpdated) VALUES (?, ?, ?, ?, ?, ?, ?)";
 		try (PreparedStatement pstmt = connection.prepareStatement(insert,
@@ -1220,9 +1510,11 @@ public boolean loginContributor(User user) {
 			pstmt.setString(6, lesson.getDateCreated());
 			pstmt.setString(7, lesson.getDateUpdated());
 			pstmt.executeUpdate();
-			
+
 			try (ResultSet keys = pstmt.getGeneratedKeys()) {
-				if (keys.next()) lesson.setId(keys.getInt(1));
+				if (keys.next()) {
+					lesson.setId(keys.getInt(1));
+				}
 			}
 			return "";
 		} catch (SQLException e) {
@@ -1231,14 +1523,14 @@ public boolean loginContributor(User user) {
 		}
 	}
 
-	
+
 	/*******
 	 * <p> Method: LessonsLearned getLesson(int id) </p>
-	 * 
+	 *
 	 * <p> Description: Read one lesson given its id.</p>
-	 * 
+	 *
 	 * @param id is the unique id of the lesson
-	 * 
+	 *
 	 * @return the lesson, or null if no lesson has that id.
 	 */
 	public LessonsLearned getLesson(int id) {
@@ -1246,80 +1538,88 @@ public boolean loginContributor(User user) {
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
 			pstmt.setInt(1, id);
 			ResultSet rs = pstmt.executeQuery();
-			if (rs.next()) return buildLesson(rs);
+			if (rs.next()) {
+				return buildLesson(rs);
+			}
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
 		return null;
 	}
 
-	
+
 	/*******
 	 * <p> Method: LessonCollection getAllLessons() </p>
-	 * 
+	 *
 	 * <p> Description: Read every lesson in the database.  The collection is empty (never null)
 	 * 		when there are no lessons.</p>
-	 * 
+	 *
 	 * @return a LessonCollection holding all stored lessons.
 	 */
 	public LessonsLearnedList getAllLessons() {
 		return runLessonQuery("SELECT * FROM lessonsDB ORDER BY id", null);
 	}
 
-	
+
 	/*******
 	 * <p> Method: LessonCollection getLessonsByCategory(LessonsLearned.Category category) </p>
-	 * 
+	 *
 	 * <p> Description: Read the subset of lessons that have a given category.</p>
-	 * 
+	 *
 	 * @param category is the category to match
-	 * 
+	 *
 	 * @return a LessonCollection of matching lessons, possibly empty.
 	 */
 	public LessonsLearnedList getLessonsByCategory(LessonsLearned.Category category) {
-		if (category == null) return new LessonsLearnedList();
+		if (category == null) {
+			return new LessonsLearnedList();
+		}
 		return runLessonQuery("SELECT * FROM lessonsDB WHERE category = ? ORDER BY id",
 				category.name());
 	}
 
-	
+
 	/*******
 	 * <p> Method: LessonCollection getLessonsByAuthor(String author) </p>
-	 * 
+	 *
 	 * <p> Description: Read the subset of lessons written by a given user.</p>
-	 * 
+	 *
 	 * @param author is the username of the author
-	 * 
+	 *
 	 * @return a LessonCollection of matching lessons, possibly empty.
 	 */
 	public LessonsLearnedList getLessonsByAuthor(String author) {
-		if (author == null) return new LessonsLearnedList();
+		if (author == null) {
+			return new LessonsLearnedList();
+		}
 		return runLessonQuery("SELECT * FROM lessonsDB WHERE author = ? ORDER BY id", author);
 	}
 
-	
+
 	/*******
 	 * <p> Method: int getNumberOfLessons() </p>
-	 * 
+	 *
 	 * <p> Description: Determine the number of lessons currently in the table.</p>
-	 * 
+	 *
 	 * @return the number of lessons in the table.
 	 */
 	public int getNumberOfLessons() {
 		String query = "SELECT COUNT(*) AS count FROM lessonsDB";
 		try {
 			ResultSet resultSet = statement.executeQuery(query);
-			if (resultSet.next()) return resultSet.getInt("count");
+			if (resultSet.next()) {
+				return resultSet.getInt("count");
+			}
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
 		return 0;
 	}
 
-	
+
 	/*******
 	 * <p> Method: String checkAccess(int id, String actingUser, String actingRole) </p>
-	 * 
+	 *
 	 * <p> Description: Single place that decides whether a user may touch a lesson.  Admin may
 	 * 		access any lesson; a Contributor (Role1) only the lessons they authored.  Every
 	 * 		read-one, update, delete, and add-experience call goes through here so the rule
@@ -1327,61 +1627,85 @@ public boolean loginContributor(User user) {
 	 * @param id of the lesson
 	 * @param actingUser the user acting on the lesson
 	 * @param actingRole the role of the user acting on the lesson
-	 * 
+	 *
 	 * @return an empty string if access is allowed, else a helpful error message.
 	 */
 	public String checkAccess(int id, String actingUser, String actingRole) {
 		if (!LessonsLearned.ROLE_ADMIN.equals(actingRole)
+<<<<<<< Updated upstream
 				&& !LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole))
 			return "Role '" + actingRole + "' cannot manage lessons. Use Admin or Contributor.";
 		LessonsLearned stored = getLesson(id);
 		
 		if (stored == null) return "No lesson exists with id " + id + ".";
+=======
+				&& !LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)
+				&& !LessonsLearned.ROLE_CURATOR.equals(actingRole)) {
+			return "Role '" + actingRole + "' cannot manage lessons. Use Admin, Contributor, or Curator.";
+		}
+		LessonsLearned stored = getLesson(id);
+		if (stored == null) {
+			return "No lesson exists with id " + id + ".";
+		}
+>>>>>>> Stashed changes
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)
-				&& !stored.getAuthor().equals(actingUser))
+				&& !stored.getAuthor().equals(actingUser)) {
 			return "You can only access lessons you created.";
+		}
 		return "";
 	}
 	
 	
 
-	
+
 	/*******
 	 * <p> Method: LessonsLearned getLessonForUser(int id, String actingUser, String actingRole) </p>
-	 * 
+	 *
 	 * <p> Description: Read one lesson, enforcing the access rules.</p>
 	 * @param id of the lesson
 	 * @param actingUser is the user acting on the lesson
 	 * @param actingRole is the role of the user acting on the lesson
-	 * 
+	 *
 	 * @return the lesson, or null if it does not exist or the user may not see it.
 	 */
 	public LessonsLearned getLessonForUser(int id, String actingUser, String actingRole) {
-		if (!checkAccess(id, actingUser, actingRole).isEmpty()) return null;
+		if (!checkAccess(id, actingUser, actingRole).isEmpty()) {
+			return null;
+		}
 		return getLesson(id);
 	}
 
-	
+
 	/*******
 	 * <p> Method: LessonCollection getLessonsForUser(String actingUser, String actingRole) </p>
-	 * 
+	 *
 	 * <p> Description: Admin sees every lesson; a Contributor sees only their own.  An
 	 * 		unsupported role gets an empty collection.</p>
-	 * 
+	 *
 	 * @param actingUser the user acting on the lesson
 	 * @param actingRole the role of the user acting on the lesson
 	 * @return the LessonsLists of the user
 	 */
 	public LessonsLearnedList getLessonsForUser(String actingUser, String actingRole) {
+<<<<<<< Updated upstream
 		if (LessonsLearned.ROLE_ADMIN.equals(actingRole)) return getAllLessons();
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)) return getLessonsByAuthor(actingUser);
+=======
+		if (LessonsLearned.ROLE_ADMIN.equals(actingRole)
+				|| LessonsLearned.ROLE_CURATOR.equals(actingRole)) {
+			return getAllLessons();
+		}
+		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)) {
+			return getLessonsByAuthor(actingUser);
+		}
+>>>>>>> Stashed changes
 		return new LessonsLearnedList();
 	}
 
-	
+
 	/*******
 	 * <p> Method: String updateLesson(LessonsLearned lesson, String actingUser, String actingRole) </p>
-	 * 
+	 *
 	 * <p> Description: Save changes to a lesson's title, description, category, and module.
 	 * 		A Contributor may edit only their own lesson and only unlocked fields, and can never
 	 * 		change the locks.  Admin may edit anything and set or clear locks.  The id, author,
@@ -1389,34 +1713,53 @@ public boolean loginContributor(User user) {
 	 * @param lesson that is being updated
 	 * @param actingUser is the user acting on the lesson
 	 * @param actingRole is the role of the user acting on the lesson
-	 * 
+	 *
 	 * @return an empty string on success, else a helpful error message.
 	 */
 	public String updateLesson(LessonsLearned lesson, String actingUser, String actingRole) {
-		if (lesson == null) return "Lesson cannot be null.";
+		if (lesson == null) {
+			return "Lesson cannot be null.";
+		}
 		String error = checkAccess(lesson.getId(), actingUser, actingRole);
-		if (!error.isEmpty()) return error;
+		if (!error.isEmpty()) {
+			return error;
+		}
 		error = LessonsLearned.validateLesson(lesson);
-		if (!error.isEmpty()) return error;
-		
+		if (!error.isEmpty()) {
+			return error;
+		}
+
 		LessonsLearned stored = getLesson(lesson.getId());
 		String locks = stored.getLockedFields();		// contributors keep the stored locks
+<<<<<<< Updated upstream
 								// Boolean that notes if the lesson is hidden 		
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)) {
 			if (stored.isFieldLocked("title") && !stored.getTitle().equals(lesson.getTitle()))
+=======
+
+		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole)) {
+			if (stored.isLessonLocked()) {
+				return "This lesson has been locked by a Curator and cannot be edited.";
+			}
+			if (stored.isFieldLocked("title") && !stored.getTitle().equals(lesson.getTitle())) {
+>>>>>>> Stashed changes
 				return "The title is locked and cannot be edited.";
+			}
 			if (stored.isFieldLocked("description")
-					&& !stored.getDescription().equals(lesson.getDescription()))
+					&& !stored.getDescription().equals(lesson.getDescription())) {
 				return "The description is locked and cannot be edited.";
-			if (stored.isFieldLocked("category") && stored.getCategory() != lesson.getCategory())
+			}
+			if (stored.isFieldLocked("category") && stored.getCategory() != lesson.getCategory()) {
 				return "The category is locked and cannot be edited.";
-			if (stored.isFieldLocked("module") && stored.getModule() != lesson.getModule())
+			}
+			if (stored.isFieldLocked("module") && stored.getModule() != lesson.getModule()) {
 				return "The module is locked and cannot be edited.";
+			}
 		} else {
 			locks = lesson.getLockedFields();			// only Admin can change locks
 			boolean makeHidden = lesson.isHidden();		// only Admin can hide and unhide lessons
 		}
-		
+
 		lesson.touch();
 		String update = "UPDATE lessonsDB SET title = ?, description = ?, category = ?, "
 				+ "moduleNumber = ?, lockedFields = ?, hiddenLesson = ?, dateUpdated = ? WHERE id = ?"; //added hiddenLesson
@@ -1437,27 +1780,40 @@ public boolean loginContributor(User user) {
 		}
 	}
 
-	
+
 	/*******
 	 * <p> Method: String deleteLesson(int id, String actingUser, String actingRole) </p>
-	 * 
+	 *
 	 * <p> Description: Remove one lesson.  A Contributor may delete only their own lesson, and
 	 * 		only if it has no locked fields.  Admin may delete any lesson.</p>
 	 * @param id of the lesson
 	 * @param actingUser the user changing the lesson
 	 * @param actingRole the role of the user acting on the lesson
-	 * 
+	 *
 	 * @return an empty string on success, else a helpful error message.
 	 */
 	public String deleteLesson(int id, String actingUser, String actingRole) {
+<<<<<<< Updated upstream
 		String error = checkAccess(id, actingUser, actingRole); //If the user is an admin, they will have access under checkAcess
 		if (!error.isEmpty()) return error;
 		LessonsLearned stored = getLesson(id);
 		
 		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole) && stored.isLocked())
+=======
+		String error = checkAccess(id, actingUser, actingRole);
+		if (!error.isEmpty()) {
+			return error;
+		}
+		LessonsLearned stored = getLesson(id);
+		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole) && stored.isLessonLocked()) {
+			return "This lesson has been locked by a Curator and cannot be deleted.";
+		}
+		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole) && stored.isLocked()) {
+>>>>>>> Stashed changes
 			return "This lesson has locked fields (" + stored.getLockedFields()
 					+ ") and cannot be deleted.";
-		
+		}
+
 		String delete = "DELETE FROM lessonsDB WHERE id = ?";
 		try (PreparedStatement pstmt = connection.prepareStatement(delete)) {
 			pstmt.setInt(1, id);
@@ -1469,11 +1825,11 @@ public boolean loginContributor(User user) {
 		}
 	}
 
-	
+
 	/*******
 	 * <p> Method: String addExperience(int id, String actingUser, String actingRole,
 	 * 		String what, String how, double hours, String effort) </p>
-	 * 
+	 *
 	 * <p> Description: Record (or replace) the experience information for a lesson after a new
 	 * 		attempt to use it: what was done, how, hours spent, and team effort.  Allowed even if
 	 * 		core fields are locked, because locks protect the core information only.</p>
@@ -1482,18 +1838,29 @@ public boolean loginContributor(User user) {
 	 * @param actingRole of the user acting on the lesson
 	 * @param what was learned
 	 * @param how the lesson was done
-	 * @param hours of time spent on the lesson 
+	 * @param hours of time spent on the lesson
 	 * @param effort spent on the lesson
-	 * 
+	 *
 	 * @return an empty string on success, else a helpful error message.
 	 */
 	public String addExperience(int id, String actingUser, String actingRole,
 			String what, String how, double hours, String effort) {
 		String error = checkAccess(id, actingUser, actingRole);
+<<<<<<< Updated upstream
 		if (!error.isEmpty()) return error;
+=======
+		if (!error.isEmpty()) {
+			return error;
+		}
+		if (LessonsLearned.ROLE_CONTRIBUTOR.equals(actingRole) && getLesson(id).isLessonLocked()) {
+			return "This lesson has been locked by a Curator and cannot be changed.";
+		}
+>>>>>>> Stashed changes
 		error = LessonsLearned.validateExperience(what, how, hours, effort);
-		if (!error.isEmpty()) return error;
-		
+		if (!error.isEmpty()) {
+			return error;
+		}
+
 		String update = "UPDATE lessonsDB SET whatWasDone = ?, howItWasDone = ?, hoursSpent = ?, "
 				+ "effortNotes = ?, dateUpdated = ? WHERE id = ?";
 		try (PreparedStatement pstmt = connection.prepareStatement(update)) {
@@ -1511,29 +1878,38 @@ public boolean loginContributor(User user) {
 		}
 	}
 
-	
+
 	/*******
+<<<<<<< Updated upstream
 	 * <p> Method: LessonsLearnedList runLessonQuery(String query, String parameter) </p>
 	 * 
+=======
+	 * <p> Method: LessonCollection runLessonQuery(String query, String parameter) </p>
+	 *
+>>>>>>> Stashed changes
 	 * <p> Description: Shared helper so the "all" and "subset" reads do not repeat the same
 	 * 		loop.  The parameter is optional (null means the query has no placeholder).</p>
 	 */
 	private LessonsLearnedList runLessonQuery(String query, String parameter) {
 		LessonsLearnedList result = new LessonsLearnedList();
 		try (PreparedStatement pstmt = connection.prepareStatement(query)) {
-			if (parameter != null) pstmt.setString(1, parameter);
+			if (parameter != null) {
+				pstmt.setString(1, parameter);
+			}
 			ResultSet rs = pstmt.executeQuery();
-			while (rs.next()) result.add(buildLesson(rs));
+			while (rs.next()) {
+				result.add(buildLesson(rs));
+			}
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
 		return result;
 	}
 
-	
+
 	/*******
 	 * <p> Method: LessonsLearned buildLesson(ResultSet rs) </p>
-	 * 
+	 *
 	 * <p> Description: Convert the current row of a result set into a lesson object.</p>
 	 */
 	private LessonsLearned buildLesson(ResultSet rs) throws SQLException {
@@ -1547,26 +1923,35 @@ public boolean loginContributor(User user) {
 		lesson.setDateCreated(rs.getString("dateCreated"));
 		lesson.setDateUpdated(rs.getString("dateUpdated"));
 		String locked = rs.getString("lockedFields");
-		if (locked != null) lesson.setLockedFields(locked);
+		if (locked != null) {
+			lesson.setLockedFields(locked);
+		}
 		String what = rs.getString("whatWasDone");
-		if (what != null)
+		if (what != null) {
 			lesson.setExperience(what, rs.getString("howItWasDone"),
 					rs.getDouble("hoursSpent"), rs.getString("effortNotes"));
+<<<<<<< Updated upstream
 <<<<<<< Updated upstream
 		return lesson;
 	}
 =======
+=======
+		}
+>>>>>>> Stashed changes
 
 		// TP2 Curator columns
 		String terms = rs.getString("searchTerms");
-		if (terms != null) lesson.setSearchTerms(terms);
+		if (terms != null) {
+			lesson.setSearchTerms(terms);
+		}
 		lesson.setLessonLocked(rs.getBoolean("lessonLocked"));
-		if (rs.getInt("statCount") > 0)
+		if (rs.getInt("statCount") > 0) {
 			lesson.setEffortStatistics(new EffortStatistics(rs.getInt("statCount"),
 					rs.getDouble("statMeanHours"), rs.getDouble("statMedianHours"),
 					rs.getDouble("statMinHours"), rs.getDouble("statMaxHours"),
 					rs.getDouble("statStdDevHours"), rs.getString("statSourceIds"),
 					rs.getString("statEffortSummary")));
+		}
 		lesson.setStatisticsVisible(rs.getBoolean("statsVisible"));
 		return lesson;
 	}
@@ -1591,7 +1976,9 @@ public boolean loginContributor(User user) {
 	 */
 	private String checkCurator(String actingRole) {
 		if (LessonsLearned.ROLE_CURATOR.equals(actingRole)
-				|| LessonsLearned.ROLE_ADMIN.equals(actingRole)) return "";
+				|| LessonsLearned.ROLE_ADMIN.equals(actingRole)) {
+			return "";
+		}
 		return "Only a Curator can perform this action.";
 	}
 
@@ -1614,9 +2001,15 @@ public boolean loginContributor(User user) {
 	 */
 	public String updateSearchTerms(int id, String terms, String actingUser, String actingRole) {
 		String error = checkCurator(actingRole);
-		if (error.isEmpty()) error = checkAccess(id, actingUser, actingRole);
-		if (error.isEmpty()) error = LessonsLearned.validateSearchTerms(terms);
-		if (!error.isEmpty()) return error;
+		if (error.isEmpty()) {
+			error = checkAccess(id, actingUser, actingRole);
+		}
+		if (error.isEmpty()) {
+			error = LessonsLearned.validateSearchTerms(terms);
+		}
+		if (!error.isEmpty()) {
+			return error;
+		}
 		return runLessonUpdate("UPDATE lessonsDB SET searchTerms = ? WHERE id = ?",
 				"saving the search terms", LessonsLearned.normalizeSearchTerms(terms), id);
 	}
@@ -1640,9 +2033,15 @@ public boolean loginContributor(User user) {
 	public String setLessonLocks(int id, boolean lockEntireLesson, String lockedFields,
 			String actingUser, String actingRole) {
 		String error = checkCurator(actingRole);
-		if (error.isEmpty()) error = checkAccess(id, actingUser, actingRole);
-		if (error.isEmpty()) error = LessonsLearned.validateLockedFields(lockedFields);
-		if (!error.isEmpty()) return error;
+		if (error.isEmpty()) {
+			error = checkAccess(id, actingUser, actingRole);
+		}
+		if (error.isEmpty()) {
+			error = LessonsLearned.validateLockedFields(lockedFields);
+		}
+		if (!error.isEmpty()) {
+			return error;
+		}
 
 		// Reuse the entity's normalization so the stored text matches isFieldLocked()
 		LessonsLearned normalized = new LessonsLearned();
@@ -1681,18 +2080,26 @@ public boolean loginContributor(User user) {
 	public String mergeEffortStatistics(List<Integer> ids, boolean visible,
 			String actingUser, String actingRole) {
 		String error = checkCurator(actingRole);
-		if (!error.isEmpty()) return error;
-		if (ids == null) return "Select at least " + EffortStatistics.MIN_LESSONS_TO_MERGE
-				+ " lessons to merge.";
+		if (!error.isEmpty()) {
+			return error;
+		}
+		if (ids == null) {
+			return "Select at least " + EffortStatistics.MIN_LESSONS_TO_MERGE
+					+ " lessons to merge.";
+		}
 
 		List<LessonsLearned> lessons = new ArrayList<>();
 		for (int id : ids) {
 			error = checkAccess(id, actingUser, actingRole);
-			if (!error.isEmpty()) return error;
+			if (!error.isEmpty()) {
+				return error;
+			}
 			lessons.add(getLesson(id));
 		}
 		error = EffortStatistics.validateMerge(lessons);
-		if (!error.isEmpty()) return error;
+		if (!error.isEmpty()) {
+			return error;
+		}
 		EffortStatistics stats = EffortStatistics.merge(lessons);
 
 		String update = "UPDATE lessonsDB SET statCount = ?, statMeanHours = ?, "
@@ -1738,11 +2145,16 @@ public boolean loginContributor(User user) {
 	public String setStatisticsVisible(int id, boolean visible, String actingUser,
 			String actingRole) {
 		String error = checkCurator(actingRole);
-		if (error.isEmpty()) error = checkAccess(id, actingUser, actingRole);
-		if (!error.isEmpty()) return error;
-		if (!getLesson(id).hasEffortStatistics())
+		if (error.isEmpty()) {
+			error = checkAccess(id, actingUser, actingRole);
+		}
+		if (!error.isEmpty()) {
+			return error;
+		}
+		if (!getLesson(id).hasEffortStatistics()) {
 			return "Lesson ID " + id + " has no merged statistics yet. Merge it with other "
 					+ "lessons first.";
+		}
 		String update = "UPDATE lessonsDB SET statsVisible = ? WHERE id = ?";
 		try (PreparedStatement pstmt = connection.prepareStatement(update)) {
 			pstmt.setBoolean(1, visible);
@@ -1772,15 +2184,343 @@ public boolean loginContributor(User user) {
 			return "Database error while " + what + ": " + e.getMessage();
 		}
 	}
+<<<<<<< Updated upstream
 >>>>>>> Stashed changes
 	
+=======
+
+	/*-********************************************************************************************
+
+	Coaching prompts (TP3: Staff Automated Feedback & AI Coaching Prompts, HW3 Task 5 prototype)
+
+	*/
+
+	/*******
+	 * <p> Method: String createPrompt(CoachingPrompt prompt, String actingUser, String actingRole) </p>
+	 *
+	 * <p> Description: Store a new coaching prompt.  Only staff may do this, the prompt must be
+	 * 		valid, and it must not duplicate a stored prompt.  On success the prompt's id is set.</p>
+	 *
+	 * @param prompt is the prompt to store
+	 * @param actingUser is the username of the staff member, recorded as the prompt's editor
+	 * @param actingRole is the role of the acting user
+	 *
+	 * @return an empty string if the prompt was stored, else a helpful error message.
+	 */
+	public String createPrompt(CoachingPrompt prompt, String actingUser, String actingRole) {
+		String error = checkPromptChange(prompt, actingRole);
+		if (!error.isEmpty()) {
+			return error;
+		}
+		if (isDuplicatePrompt(prompt, 0)) {
+			return "A prompt with the same rule and text already exists.";
+		}
+
+		String insert = "INSERT INTO coachingPromptsDB (promptText, promptField, promptTrigger, "
+				+ "triggerValue, enabled, updatedBy) VALUES (?, ?, ?, ?, ?, ?)";
+		try (PreparedStatement pstmt = connection.prepareStatement(insert,
+				Statement.RETURN_GENERATED_KEYS)) {
+			pstmt.setString(1, prompt.getText());
+			pstmt.setString(2, prompt.getField().name());
+			pstmt.setString(3, prompt.getTrigger().name());
+			pstmt.setString(4, prompt.getTriggerValue());
+			pstmt.setBoolean(5, prompt.isEnabled());
+			pstmt.setString(6, actingUser);
+			pstmt.executeUpdate();
+			try (ResultSet keys = pstmt.getGeneratedKeys()) {
+				if (keys.next()) {
+					prompt.setId(keys.getInt(1));
+				}
+			}
+			prompt.setUpdatedBy(actingUser);
+			return "";
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return "Database error while saving the prompt: " + e.getMessage();
+		}
+	}
+
+
+	/*******
+	 * <p> Method: String updatePrompt(CoachingPrompt prompt, String actingUser, String actingRole) </p>
+	 *
+	 * <p> Description: Save staff changes to a prompt's text, rule and on/off state.  The same
+	 * 		checks as createPrompt apply, and the prompt must still exist.</p>
+	 *
+	 * @param prompt is the changed prompt; its id says which stored prompt to replace
+	 * @param actingUser is the username of the staff member, recorded as the prompt's editor
+	 * @param actingRole is the role of the acting user
+	 *
+	 * @return an empty string on success, else a helpful error message.
+	 */
+	public String updatePrompt(CoachingPrompt prompt, String actingUser, String actingRole) {
+		String error = checkPromptChange(prompt, actingRole);
+		if (!error.isEmpty()) {
+			return error;
+		}
+		if (!promptExists(prompt.getId())) {
+			return "No prompt exists with id " + prompt.getId() + ".";
+		}
+		// Leave the prompt's own row out of the duplicate check, or saving a prompt without
+		// changing its text would be refused as a duplicate of itself.
+		if (isDuplicatePrompt(prompt, prompt.getId())) {
+			return "A prompt with the same rule and text already exists.";
+		}
+
+		String update = "UPDATE coachingPromptsDB SET promptText = ?, promptField = ?, "
+				+ "promptTrigger = ?, triggerValue = ?, enabled = ?, updatedBy = ? WHERE id = ?";
+		try (PreparedStatement pstmt = connection.prepareStatement(update)) {
+			pstmt.setString(1, prompt.getText());
+			pstmt.setString(2, prompt.getField().name());
+			pstmt.setString(3, prompt.getTrigger().name());
+			pstmt.setString(4, prompt.getTriggerValue());
+			pstmt.setBoolean(5, prompt.isEnabled());
+			pstmt.setString(6, actingUser);
+			pstmt.setInt(7, prompt.getId());
+			pstmt.executeUpdate();
+			prompt.setUpdatedBy(actingUser);
+			return "";
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return "Database error while updating the prompt: " + e.getMessage();
+		}
+	}
+
+
+	/*******
+	 * <p> Method: String setPromptEnabled(int id, boolean enabled, String actingUser, String actingRole) </p>
+	 *
+	 * <p> Description: Turn a prompt on or off.  Students never see a prompt that is off.</p>
+	 *
+	 * @param id is the prompt's id
+	 * @param enabled is true to turn the prompt on, false to turn it off
+	 * @param actingUser is the username of the staff member
+	 * @param actingRole is the role of the acting user
+	 *
+	 * @return an empty string on success, else a helpful error message.
+	 */
+	public String setPromptEnabled(int id, boolean enabled, String actingUser, String actingRole) {
+		if (!CoachingPrompt.isStaff(actingRole)) {
+			return STAFF_ONLY;
+		}
+		if (!promptExists(id)) {
+			return "No prompt exists with id " + id + ".";
+		}
+		String update = "UPDATE coachingPromptsDB SET enabled = ?, updatedBy = ? WHERE id = ?";
+		try (PreparedStatement pstmt = connection.prepareStatement(update)) {
+			pstmt.setBoolean(1, enabled);
+			pstmt.setString(2, actingUser);
+			pstmt.setInt(3, id);
+			pstmt.executeUpdate();
+			return "";
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return "Database error while changing the prompt: " + e.getMessage();
+		}
+	}
+
+
+	/*******
+	 * <p> Method: String deletePrompt(int id, String actingUser, String actingRole) </p>
+	 *
+	 * <p> Description: Remove a prompt.  Lessons already saved are not affected, because
+	 * 		prompts are advice and are never stored with a lesson.</p>
+	 *
+	 * @param id is the prompt's id
+	 * @param actingUser is the username of the staff member
+	 * @param actingRole is the role of the acting user
+	 *
+	 * @return an empty string on success, else a helpful error message.
+	 */
+	public String deletePrompt(int id, String actingUser, String actingRole) {
+		if (!CoachingPrompt.isStaff(actingRole)) {
+			return STAFF_ONLY;
+		}
+		if (!promptExists(id)) {
+			return "No prompt exists with id " + id + ".";
+		}
+		try (PreparedStatement pstmt = connection.prepareStatement(
+				"DELETE FROM coachingPromptsDB WHERE id = ?")) {
+			pstmt.setInt(1, id);
+			pstmt.executeUpdate();
+			return "";
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return "Database error while deleting the prompt: " + e.getMessage();
+		}
+	}
+
+
+	/*******
+	 * <p> Method: CoachingPrompt getPrompt(int id) </p>
+	 *
+	 * <p> Description: Read one prompt.</p>
+	 *
+	 * @param id is the prompt's id
+	 *
+	 * @return the prompt, or null if there is no such prompt or its stored row is damaged.
+	 */
+	public CoachingPrompt getPrompt(int id) {
+		try (PreparedStatement pstmt = connection.prepareStatement(
+				"SELECT * FROM coachingPromptsDB WHERE id = ?")) {
+			pstmt.setInt(1, id);
+			ResultSet rs = pstmt.executeQuery();
+			if (rs.next()) {
+				return buildPrompt(rs);
+			}
+		} catch (SQLException | RuntimeException e) {
+			// A damaged row must not crash the caller (HW3 A08 finding D2 for lessons).
+			System.err.println("Coaching prompt " + id + " could not be read: " + e.getMessage());
+		}
+		return null;
+	}
+
+
+	/*******
+	 * <p> Method: CoachingPromptList getAllPrompts() </p>
+	 *
+	 * <p> Description: Read every stored prompt, for the staff review page.  A damaged row is
+	 * 		skipped and counted (getSkippedCount) instead of stopping the whole list.</p>
+	 *
+	 * @return the readable prompts, possibly empty, never null.
+	 */
+	public CoachingPromptList getAllPrompts() {
+		CoachingPromptList result = new CoachingPromptList();
+		try (PreparedStatement pstmt = connection.prepareStatement(
+				"SELECT * FROM coachingPromptsDB ORDER BY id")) {
+			ResultSet rs = pstmt.executeQuery();
+			while (rs.next()) {
+				// The catch is inside the loop on purpose: in the lesson read path one bad row
+				// threw out of the loop and hid every lesson (HW3 A08 finding D1).
+				try {
+					result.add(buildPrompt(rs));
+				} catch (RuntimeException e) {
+					result.addSkipped();
+					System.err.println("Skipped damaged coaching prompt " + rs.getInt("id")
+							+ ": " + e.getMessage());
+				}
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+		return result;
+	}
+
+
+	/*******
+	 * <p> Method: CoachingPromptList getPromptsForDraft(Map&lt;LessonField, String&gt; draft) </p>
+	 *
+	 * <p> Description: The prompts a student sees while writing a lesson, and what a staff
+	 * 		preview shows for a sample draft.</p>
+	 *
+	 * @param draft maps each lesson field to the text currently in its box
+	 *
+	 * @return the enabled prompts whose trigger matches the draft, possibly empty, never null.
+	 */
+	public CoachingPromptList getPromptsForDraft(Map<CoachingPrompt.LessonField, String> draft) {
+		return getAllPrompts().promptsFor(draft);
+	}
+
+
+	/** The message every prompt change returns to a user who is not staff. */
+	private static final String STAFF_ONLY = "Only staff can change coaching prompts.";
+
+
+	/*******
+	 * <p> Method: String checkPromptChange(CoachingPrompt prompt, String actingRole) </p>
+	 *
+	 * <p> Description: The checks shared by create and update: the user is staff and the
+	 * 		prompt is valid.</p>
+	 */
+	private String checkPromptChange(CoachingPrompt prompt, String actingRole) {
+		// Check the role first, so a non-staff user learns nothing about what a valid prompt is.
+		if (!CoachingPrompt.isStaff(actingRole)) {
+			return STAFF_ONLY;
+		}
+		return CoachingPrompt.validatePrompt(prompt);
+	}
+
+
+	/*******
+	 * <p> Method: boolean promptExists(int id) </p>
+	 *
+	 * <p> Description: Whether a row with this id is stored, whatever is in it.</p>
+	 */
+	private boolean promptExists(int id) {
+		// Count the row instead of calling getPrompt: getPrompt returns null for a damaged row,
+		// and staff must still be able to turn off or delete a damaged prompt to clean it up.
+		try (PreparedStatement pstmt = connection.prepareStatement(
+				"SELECT COUNT(*) FROM coachingPromptsDB WHERE id = ?")) {
+			pstmt.setInt(1, id);
+			ResultSet rs = pstmt.executeQuery();
+			return rs.next() && rs.getInt(1) > 0;
+		} catch (SQLException e) {
+			e.printStackTrace();
+			return false;
+		}
+	}
+
+
+	/*******
+	 * <p> Method: boolean isDuplicatePrompt(CoachingPrompt prompt, int ignoreId) </p>
+	 *
+	 * <p> Description: Whether a stored prompt other than ignoreId duplicates this one.</p>
+	 */
+	private boolean isDuplicatePrompt(CoachingPrompt prompt, int ignoreId) {
+		for (CoachingPrompt stored : getAllPrompts().getAll()) {
+			if (stored.getId() != ignoreId && stored.isDuplicateOf(prompt)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+
+	/*******
+	 * <p> Method: CoachingPrompt buildPrompt(ResultSet rs) </p>
+	 *
+	 * <p> Description: Convert the current row into a prompt.  Every value goes back through
+	 * 		the CoachingPrompt setters, so a row that was damaged outside the app is rejected
+	 * 		here instead of reaching a student (OWASP A08 / CWE-502).</p>
+	 *
+	 * @throws IllegalArgumentException if a stored value breaks a prompt rule
+	 * @throws SQLException if the row cannot be read
+	 */
+	private CoachingPrompt buildPrompt(ResultSet rs) throws SQLException {
+		CoachingPrompt prompt = new CoachingPrompt();
+		prompt.setId(rs.getInt("id"));
+		prompt.setText(rs.getString("promptText"));
+		prompt.setRule(parsePromptEnum(CoachingPrompt.LessonField.class, rs.getString("promptField")),
+				parsePromptEnum(CoachingPrompt.Trigger.class, rs.getString("promptTrigger")),
+				rs.getString("triggerValue"));
+		prompt.setEnabled(rs.getBoolean("enabled"));
+		prompt.setUpdatedBy(rs.getString("updatedBy"));
+		return prompt;
+	}
+
+
+	/*******
+	 * <p> Method: E parsePromptEnum(Class&lt;E&gt; type, String text) </p>
+	 *
+	 * <p> Description: Turn stored text into an enum value.</p>
+	 */
+	private static <E extends Enum<E>> E parsePromptEnum(Class<E> type, String text) {
+		// Enum.valueOf throws NullPointerException for NULL; turn it into the same
+		// IllegalArgumentException as any other bad value so callers handle one kind of error.
+		if (text == null) {
+			throw new IllegalArgumentException("Missing " + type.getSimpleName() + ".");
+		}
+		return Enum.valueOf(type, text);
+	}
+
+>>>>>>> Stashed changes
 	/*******
 	 * <p> Debugging method</p>
-	 * 
+	 *
 	 * <p> Description: Debugging method that dumps the database of the console.</p>
-	 * 
+	 *
 	 * @throws SQLException if there is an issues accessing the database.
-	 * 
+	 *
 	 */
 	// Dumps the database.
 	public void dump() throws SQLException {
@@ -1801,21 +2541,25 @@ public boolean loginContributor(User user) {
 
 	/*******
 	 * <p> Method: void closeConnection()</p>
-	 * 
+	 *
 	 * <p> Description: Closes the database statement and connection.</p>
-	 * 
+	 *
 	 */
 	// Closes the database statement and connection.
 	public void closeConnection() {
-		try{ 
-			if(statement!=null) statement.close(); 
-		} catch(SQLException se2) { 
+		try{
+			if(statement!=null) {
+				statement.close();
+			}
+		} catch(SQLException se2) {
 			se2.printStackTrace();
-		} 
-		try { 
-			if(connection!=null) connection.close(); 
-		} catch(SQLException se){ 
-			se.printStackTrace(); 
-		} 
+		}
+		try {
+			if(connection!=null) {
+				connection.close();
+			}
+		} catch(SQLException se){
+			se.printStackTrace();
+		}
 	}
 }
