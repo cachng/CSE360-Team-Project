@@ -22,6 +22,24 @@ public class ControllerGuiNewLessonsLearned {
 	}
 
 	/**********
+	 * <p> Method: protected static void updateTips() </p>
+	 *
+	 * <p> Description: TP3 S7.  Show the coaching tips for what is in the boxes right now.  The
+	 * staff preview builds its draft and its lines with the same two methods, so a contributor
+	 * sees exactly what staff previewed.</p>
+	 */
+	protected static void updateTips() {
+		java.util.Map<entityClasses.CoachingPrompt.LessonField, String> draft =
+				entityClasses.CoachingPromptList.draft(
+						ViewGuiNewLessonsLearned.text_Title.getText(),
+						ViewGuiNewLessonsLearned.text_Description.getText(),
+						ViewGuiNewLessonsLearned.text_Category.getText(),
+						ViewGuiNewLessonsLearned.text_Module.getText(), null);
+		java.util.List<String> tips = ViewGuiNewLessonsLearned.theTipsSource.tipTexts(draft);
+		ViewGuiNewLessonsLearned.text_Tips.setText(String.join("\n\n", tips));
+	}
+
+	/**********
 	 * <p> Method: protected static void doCreateLesson() </p>
 	 * 
 	 * <p> Description: Fetches input fields from ViewGuiNewLessonsLearned, validates each field
