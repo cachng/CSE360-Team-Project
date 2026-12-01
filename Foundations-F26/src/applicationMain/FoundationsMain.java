@@ -2,11 +2,13 @@ package applicationMain;
 
 import java.sql.SQLException;
 
+
 import database.Database;
 import javafx.application.Application;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.stage.Stage;
+
 
 /*******
  * <p> Title: FoundationsMain Class </p>

@@ -140,11 +140,10 @@ public class ControllerAdminHome {
 	 * this function has not yet been implemented. </p>
 	 */
 	protected static void listUsers() {
-		System.out.println("\n*** WARNING ***: List Users Not Yet Implemented");
-		ViewAdminHome.alertNotImplemented.setTitle("*** WARNING ***");
-		ViewAdminHome.alertNotImplemented.setHeaderText("List User Issue");
-		ViewAdminHome.alertNotImplemented.setContentText("List Users Not Yet Implemented");
-		ViewAdminHome.alertNotImplemented.showAndWait();
+		System.out.println("\nListing all Users ");
+		
+		guiListUsers.ControllerListUsers.displayListUsers(theDatabase, ViewAdminHome.theUser, ViewAdminHome.theStage);		
+
 	}
 
 	/**********

@@ -18,6 +18,22 @@ public class ControllerListUsers {
     private final ModelListUsers model;
     private final ViewListUsers view;
 
+    /**
+     * display list users
+     */
+    public static void displayListUsers(Database database, User currentUser, Stage ownerStage) {
+        ControllerListUsers controller = new ControllerListUsers(database, currentUser, ownerStage);
+        controller.openIfAuthorized();
+    }
+
+    /**
+     * prevents overload if ControllerListUsers already running.
+     */
+    public void displayListUsers() {
+        openIfAuthorized();
+    }
+    
+    
     public ControllerListUsers(Database database, User currentUser, Stage ownerStage) {
         this.database = database;
         this.currentUser = currentUser;
