@@ -18,17 +18,28 @@ public class User {
 	/*
 	 * These are the private attributes for this entity object
 	 */
+    /** The account's username, used to log in. */
     private String userName;
+    /** The account's password. */
     private String password;
+    /** The user's first name. */
     private String firstName;
+    /** The user's middle name. */
     private String middleName;
+    /** The user's last name. */
     private String lastName;
+    /** The first name the user prefers to be called. */
     private String preferredFirstName;
+    /** The user's email address. */
     private String emailAddress;
+    /** True if the user plays the Admin role. */
     private boolean adminRole;
+    /** True if the user plays the Contributor role. */
     private boolean contributor;
+    /** True if the user plays Role2 (Viewer / Staff reviewer). */
     private boolean role2;
-    private boolean curator;		// TP4 Curator role
+    /** True if the user plays the Curator role (TP4). */
+    private boolean curator;
 
     
     /*****

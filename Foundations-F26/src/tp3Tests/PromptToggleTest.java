@@ -26,22 +26,39 @@ import guiCoachingPrompts.ModelCoachingPrompts;
  */
 class PromptToggleTest {
 
+	/** Default constructor, used by JUnit to create a new instance for each test. */
+	PromptToggleTest() {
+	}
+
+	/** The test database for the current test. */
 	private TestDatabase t;
+	/** Id of the stored prompt the tests turn on and off. */
 	private int id;
 
 	/** A draft with an empty title, which the test prompt fires on. */
 	private static final java.util.Map<LessonField, String> EMPTY_TITLE =
 			CoachingPromptList.draft("", TestDatabase.DESCRIPTION, "HOMEWORK", "3", null);
 
+	/**
+	 * Opens a fresh test database and stores one prompt before every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@BeforeEach
 	void setUp() throws SQLException {
 		t = new TestDatabase("toggle");
 		id = t.prompt("Add a title", LessonField.TITLE, Trigger.EMPTY, "");
 	}
 
+	/**
+	 * Deletes the test database after every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@AfterEach
 	void tearDown() throws SQLException { t.close(); }
 
+	/** S3: a disabled prompt is never shown, even when the draft meets its rule. */
 	@Test
 	@DisplayName("S3: a disabled prompt is never shown, even when the draft meets its rule")
 	void disabledHiddenFromContributors() {
@@ -52,6 +69,7 @@ class PromptToggleTest {
 				t.db.getAllPrompts().tipTexts(EMPTY_TITLE));
 	}
 
+	/** S3: a disabled prompt is still in the staff list, marked Disabled. */
 	@Test
 	@DisplayName("S3: a disabled prompt is still in the staff list, marked Disabled")
 	void disabledStillListedForStaff() {
@@ -61,6 +79,7 @@ class PromptToggleTest {
 		assertTrue(ModelCoachingPrompts.describe(p).contains("[Disabled]"));
 	}
 
+	/** S3: enabling a prompt again brings it back with its text and rule unchanged. */
 	@Test
 	@DisplayName("S3: enabling it again brings it back with its text and rule unchanged")
 	void reenableRestoresPrompt() {
@@ -73,6 +92,7 @@ class PromptToggleTest {
 		assertEquals("Add a title", t.db.getAllPrompts().tipTexts(EMPTY_TITLE).get(0));
 	}
 
+	/** S3: a Contributor cannot turn a prompt off, and it stays on. */
 	@Test
 	@DisplayName("S3: a contributor cannot turn a prompt off, and it stays on")
 	void deniesNonStaffToggle() {

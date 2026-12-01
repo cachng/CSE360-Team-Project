@@ -28,14 +28,30 @@ import guiCoachingPrompts.ModelCoachingPrompts;
  */
 class PromptListTest {
 
+	/** Default constructor, used by JUnit to create a new instance for each test. */
+	PromptListTest() {
+	}
+
+	/** The test database for the current test. */
 	private TestDatabase t;
 
+	/**
+	 * Opens a fresh in-memory test database before every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@BeforeEach
 	void setUp() throws SQLException { t = new TestDatabase("list"); }
 
+	/**
+	 * Deletes the test database after every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@AfterEach
 	void tearDown() throws SQLException { t.close(); }
 
+	/** S6: with 0, 1, and 5 stored prompts, each prompt is listed exactly once. */
 	@Test
 	@DisplayName("S6: with 0, 1 and 5 stored prompts, each is listed exactly once")
 	void listsEveryPromptOnce() {
@@ -48,6 +64,11 @@ class PromptListTest {
 		checkListedOnce(5);
 	}
 
+	/**
+	 * Checks that the staff list has the expected number of prompts and no prompt twice.
+	 *
+	 * @param expected is the number of prompts that should be listed
+	 */
 	private void checkListedOnce(int expected) {
 		CoachingPromptList all = t.db.getAllPrompts();
 		assertEquals(expected, all.size());
@@ -58,6 +79,7 @@ class PromptListTest {
 		}
 	}
 
+	/** S6: each row shows the prompt text, its rule, and Enabled or Disabled. */
 	@Test
 	@DisplayName("S6: each row shows the text, the rule and Enabled/Disabled")
 	void showsRowFields() {
@@ -68,6 +90,11 @@ class PromptListTest {
 		assertTrue(line.contains("[Enabled]"));
 	}
 
+	/**
+	 * S6: a damaged stored prompt is skipped, the list still loads, and staff are told.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S6: a damaged stored prompt is skipped, the list still loads, staff are told")
 	void skipsDamagedRow() throws SQLException {
@@ -79,6 +106,7 @@ class PromptListTest {
 		assertEquals(List.of("1 prompt could not be read."), ModelCoachingPrompts.notices(all));
 	}
 
+	/** S6: with no prompts, the list says "No prompts yet." */
 	@Test
 	@DisplayName("S6: with no prompts the list says \"No prompts yet.\"")
 	void showsEmptyMessage() {
@@ -86,6 +114,7 @@ class PromptListTest {
 				ModelCoachingPrompts.notices(t.db.getAllPrompts()));
 	}
 
+	/** S6: a Contributor is refused by every prompt change on the page. */
 	@Test
 	@DisplayName("S6: a contributor is refused by every prompt change on the page")
 	void deniesNonStaffList() {

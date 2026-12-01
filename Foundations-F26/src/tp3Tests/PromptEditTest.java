@@ -25,10 +25,22 @@ import guiCoachingPrompts.ModelCoachingPrompts;
  */
 class PromptEditTest {
 
+	/** Default constructor, used by JUnit to create a new instance for each test. */
+	PromptEditTest() {
+	}
+
+	/** The test database for the current test. */
 	private TestDatabase t;
+	/** Id of the stored "Add a title" prompt. */
 	private int titleId;
+	/** Id of the stored "Say more" prompt. */
 	private int describeId;
 
+	/**
+	 * Opens a fresh test database and stores two prompts before every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@BeforeEach
 	void setUp() throws SQLException {
 		t = new TestDatabase("edit");
@@ -36,13 +48,30 @@ class PromptEditTest {
 		describeId = t.prompt("Say more", LessonField.DESCRIPTION, Trigger.SHORTER_THAN, "20");
 	}
 
+	/**
+	 * Deletes the test database after every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@AfterEach
 	void tearDown() throws SQLException { t.close(); }
 
+	/**
+	 * Edits a prompt through the Model, as the Coaching Prompts page does.
+	 *
+	 * @param id is the prompt's id
+	 * @param text is the new text
+	 * @param f is the new lesson field
+	 * @param tr is the new trigger
+	 * @param v is the new trigger setting
+	 * @param role is the acting user's role
+	 * @return "" on success, otherwise the error message
+	 */
 	private String edit(int id, String text, LessonField f, Trigger tr, String v, String role) {
 		return ModelCoachingPrompts.edit(t.db, id, text, f, tr, v, "staff1", role);
 	}
 
+	/** S2: opening a prompt for editing gives its stored text, rule, and on/off state. */
 	@Test
 	@DisplayName("S2: opening a prompt for editing gives its stored text, rule and state")
 	void loadsExistingValues() {
@@ -55,6 +84,7 @@ class PromptEditTest {
 		assertFalse(p.isEnabled());
 	}
 
+	/** S2: the S1 rules apply when saving an edit, and a refused save changes nothing. */
 	@Test
 	@DisplayName("S2: the S1 rules apply on save, and a refused save changes nothing")
 	void appliesCreateValidation() {
@@ -67,6 +97,7 @@ class PromptEditTest {
 		assertEquals("Add a title", t.db.getPrompt(titleId).getText());
 	}
 
+	/** S2: editing a prompt into a copy of another prompt is refused. */
 	@Test
 	@DisplayName("S2: editing a prompt into a copy of ANOTHER prompt is refused")
 	void refusesDuplicateOfOtherPrompt() {
@@ -76,6 +107,7 @@ class PromptEditTest {
 		assertEquals("Add a title", t.db.getPrompt(titleId).getText());
 	}
 
+	/** S2: saving a prompt with its own current text is allowed. */
 	@Test
 	@DisplayName("S2: saving a prompt with its own current text is allowed")
 	void allowsOwnText() {
@@ -83,6 +115,11 @@ class PromptEditTest {
 				TestDatabase.STAFF));
 	}
 
+	/**
+	 * S2: a save updates the same prompt: same id, same number of prompts, same on/off state.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S2: a save updates the same prompt: same id, same count, same on/off state")
 	void updatesInPlace() throws SQLException {
@@ -96,6 +133,7 @@ class PromptEditTest {
 		assertFalse(p.isEnabled(), "editing must not turn a disabled prompt back on");
 	}
 
+	/** S2: a Contributor cannot edit a prompt, and it stays unchanged. */
 	@Test
 	@DisplayName("S2: a contributor cannot edit a prompt, and it stays unchanged")
 	void deniesNonStaffEdit() {

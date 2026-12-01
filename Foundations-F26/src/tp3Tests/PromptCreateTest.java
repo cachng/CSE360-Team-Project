@@ -27,18 +27,48 @@ import guiCoachingPrompts.ModelCoachingPrompts;
  */
 class PromptCreateTest {
 
+	/** Default constructor, used by JUnit to create a new instance for each test. */
+	PromptCreateTest() {
+	}
+
+	/** The test database for the current test. */
 	private TestDatabase t;
 
+	/**
+	 * Opens a fresh in-memory test database before every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@BeforeEach
 	void setUp() throws SQLException { t = new TestDatabase("create"); }
 
+	/**
+	 * Deletes the test database after every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@AfterEach
 	void tearDown() throws SQLException { t.close(); }
 
+	/**
+	 * Creates a prompt through the Model, as the Coaching Prompts page does.
+	 *
+	 * @param text is the prompt text
+	 * @param f is the lesson field
+	 * @param tr is the trigger
+	 * @param value is the trigger's setting
+	 * @param role is the acting user's role
+	 * @return "" on success, otherwise the error message
+	 */
 	private String create(String text, LessonField f, Trigger tr, String value, String role) {
 		return ModelCoachingPrompts.create(t.db, text, f, tr, value, "staff1", role);
 	}
 
+	/**
+	 * S1: empty text is refused with a message, and nothing is saved.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S1: empty text is rejected with a message and nothing is saved")
 	void rejectsEmptyText() throws SQLException {
@@ -47,6 +77,11 @@ class PromptCreateTest {
 		assertEquals(0, t.count("coachingPromptsDB"));
 	}
 
+	/**
+	 * S1: text of exactly 200 characters is accepted and saved.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S1: text of exactly 200 characters is accepted")
 	void acceptsExactly200Chars() throws SQLException {
@@ -55,6 +90,11 @@ class PromptCreateTest {
 		assertEquals(1, t.count("coachingPromptsDB"));
 	}
 
+	/**
+	 * S1: text of 201 characters is refused, and nothing is saved.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S1: text of 201 characters is rejected and nothing is saved")
 	void rejects201Chars() throws SQLException {
@@ -64,6 +104,11 @@ class PromptCreateTest {
 		assertEquals(0, t.count("coachingPromptsDB"));
 	}
 
+	/**
+	 * S1: a missing field, a missing trigger, a missing setting, or CATEGORY_IS on the wrong field is refused, and nothing is saved.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S1: an incomplete or impossible rule is rejected and nothing is saved")
 	void rejectsIncompleteRuleCombo() throws SQLException {
@@ -79,6 +124,11 @@ class PromptCreateTest {
 		assertEquals(0, t.count("coachingPromptsDB"));
 	}
 
+	/**
+	 * S1: the same rule and text in any case or spacing is refused, and no second row is saved.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S1: the same rule and text (any case, any spacing) is refused, no second row")
 	void rejectsDuplicateText() throws SQLException {
@@ -90,6 +140,7 @@ class PromptCreateTest {
 		assertEquals(1, t.count("coachingPromptsDB"));
 	}
 
+	/** S1: a created prompt is enabled and appears in the staff list. */
 	@Test
 	@DisplayName("S1: a created prompt is enabled and appears in the staff list")
 	void savesValidPromptEnabled() {
@@ -101,6 +152,11 @@ class PromptCreateTest {
 		assertEquals("Add a title", all.getAll().get(0).getText());
 	}
 
+	/**
+	 * S1: a Contributor cannot create a prompt, and nothing is saved.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S1: a contributor cannot create a prompt, and nothing is saved")
 	void deniesNonStaffCreate() throws SQLException {

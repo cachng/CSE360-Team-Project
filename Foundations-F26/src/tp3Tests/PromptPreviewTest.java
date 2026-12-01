@@ -26,9 +26,20 @@ import guiCoachingPrompts.ModelCoachingPrompts;
  */
 class PromptPreviewTest {
 
+	/** Default constructor, used by JUnit to create a new instance for each test. */
+	PromptPreviewTest() {
+	}
+
+	/** The test database for the current test. */
 	private TestDatabase t;
+	/** Id of the stored exam-category prompt. */
 	private int examId;
 
+	/**
+	 * Opens a fresh test database and stores three prompts before every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@BeforeEach
 	void setUp() throws SQLException {
 		t = new TestDatabase("preview");
@@ -38,13 +49,28 @@ class PromptPreviewTest {
 		examId = t.prompt("Name the exam question", LessonField.CATEGORY, Trigger.CATEGORY_IS, "EXAM");
 	}
 
+	/**
+	 * Deletes the test database after every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@AfterEach
 	void tearDown() throws SQLException { t.close(); }
 
+	/**
+	 * Previews a sample draft through the Model, as the Coaching Prompts page does.
+	 *
+	 * @param title is the sample title
+	 * @param description is the sample description
+	 * @param category is the sample category
+	 * @param role is the acting user's role
+	 * @return the prompt texts the draft would show
+	 */
 	private List<String> preview(String title, String description, String category, String role) {
 		return ModelCoachingPrompts.preview(t.db, title, description, category, "3", role);
 	}
 
+	/** S5: a sample draft shows exactly the prompts it triggers, and no others. */
 	@Test
 	@DisplayName("S5: a sample draft shows exactly the prompts it triggers, and no others")
 	void showsOnlyTriggeredPrompts() {
@@ -54,6 +80,7 @@ class PromptPreviewTest {
 				preview("Midterm", TestDatabase.DESCRIPTION, "exam", TestDatabase.STAFF));
 	}
 
+	/** S5: disabled prompts are not shown in the preview. */
 	@Test
 	@DisplayName("S5: disabled prompts are not shown in preview")
 	void hidesDisabled() {
@@ -62,6 +89,11 @@ class PromptPreviewTest {
 				preview("Midterm", TestDatabase.DESCRIPTION, "EXAM", TestDatabase.STAFF));
 	}
 
+	/**
+	 * S5: previewing saves no prompts and no lessons.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S5: previewing saves nothing")
 	void savesNothing() throws SQLException {
@@ -72,6 +104,7 @@ class PromptPreviewTest {
 		assertEquals(lessons, t.count("lessonsDB"));
 	}
 
+	/** S5: for the same text, the preview shows what a Contributor would see (S7). */
 	@Test
 	@DisplayName("S5: for the same text, preview shows what a contributor would see (S7)")
 	void matchesContributorView() {
@@ -84,6 +117,7 @@ class PromptPreviewTest {
 		}
 	}
 
+	/** S5: a Contributor cannot use the staff preview. */
 	@Test
 	@DisplayName("S5: a contributor cannot use the staff preview")
 	void deniesNonStaffPreview() {

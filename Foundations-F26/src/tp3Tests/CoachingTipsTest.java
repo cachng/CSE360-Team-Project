@@ -27,8 +27,22 @@ import entityClasses.CoachingPromptList;
  */
 class CoachingTipsTest {
 
+	/** Default constructor, used by JUnit to create a new instance for each test. */
+	CoachingTipsTest() {
+	}
+
+	/** The sample prompts, rebuilt before every test. */
 	private CoachingPromptList prompts;
 
+	/**
+	 * Builds a prompt without going through a database.
+	 *
+	 * @param text is the advice the student sees
+	 * @param f is the lesson field
+	 * @param t is the trigger
+	 * @param v is the trigger's setting
+	 * @return the new prompt
+	 */
 	private static CoachingPrompt prompt(String text, LessonField f, Trigger t, String v) {
 		CoachingPrompt p = new CoachingPrompt();
 		p.setText(text);
@@ -36,10 +50,19 @@ class CoachingTipsTest {
 		return p;
 	}
 
+	/**
+	 * Gets the tips a student would see for a draft.
+	 *
+	 * @param title is the draft title
+	 * @param description is the draft description
+	 * @param category is the draft category
+	 * @return the tip texts shown beside the form
+	 */
 	private List<String> tipsFor(String title, String description, String category) {
 		return prompts.tipTexts(CoachingPromptList.draft(title, description, category, "3", null));
 	}
 
+	/** Rebuilds the two sample prompts before every test. */
 	@BeforeEach
 	void setUp() {
 		prompts = new CoachingPromptList();
@@ -48,6 +71,7 @@ class CoachingTipsTest {
 		prompts.add(prompt("Name the exam question", LessonField.CATEGORY, Trigger.CATEGORY_IS, "EXAM"));
 	}
 
+	/** S7: a prompt appears as soon as the draft meets its rule. */
 	@Test
 	@DisplayName("S7: a prompt appears as soon as the draft meets its rule")
 	void showsMatchingPrompt() {
@@ -55,6 +79,7 @@ class CoachingTipsTest {
 				tipsFor("Midterm", TestDatabase.DESCRIPTION, "EXAM"));
 	}
 
+	/** S7: only enabled prompts ever appear. */
 	@Test
 	@DisplayName("S7: only enabled prompts ever appear")
 	void onlyEnabledAppear() {
@@ -63,6 +88,7 @@ class CoachingTipsTest {
 				tipsFor("Midterm", TestDatabase.DESCRIPTION, "EXAM"));
 	}
 
+	/** S7: a prompt goes away once the typed text no longer meets its rule. */
 	@Test
 	@DisplayName("S7: a prompt goes away once the text no longer meets its rule")
 	void removesWhenNoLongerMatching() {
@@ -72,6 +98,7 @@ class CoachingTipsTest {
 		assertFalse(tipsFor("Midterm", typed, "").contains("Say what you would do differently"));
 	}
 
+	/** S7: with no matching prompt, the panel shows a friendly message. */
 	@Test
 	@DisplayName("S7: with no matching prompt the panel shows a friendly message")
 	void showsFriendlyEmptyState() {
@@ -79,6 +106,7 @@ class CoachingTipsTest {
 				tipsFor("Midterm", TestDatabase.DESCRIPTION, "HOMEWORK"));
 	}
 
+	/** S7: a prompt about a box the form does not have (experience) is not shown. */
 	@Test
 	@DisplayName("S7: a prompt about a box the form does not have (experience) is not shown")
 	void hidesPromptsForMissingBoxes() {

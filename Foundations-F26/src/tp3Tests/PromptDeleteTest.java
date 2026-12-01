@@ -25,18 +25,39 @@ import guiCoachingPrompts.ModelCoachingPrompts;
  */
 class PromptDeleteTest {
 
+	/** Default constructor, used by JUnit to create a new instance for each test. */
+	PromptDeleteTest() {
+	}
+
+	/** The test database for the current test. */
 	private TestDatabase t;
+	/** Id of the stored prompt the tests delete. */
 	private int id;
 
+	/**
+	 * Opens a fresh test database and stores one prompt before every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@BeforeEach
 	void setUp() throws SQLException {
 		t = new TestDatabase("delete");
 		id = t.prompt("Add a title", LessonField.TITLE, Trigger.EMPTY, "");
 	}
 
+	/**
+	 * Deletes the test database after every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@AfterEach
 	void tearDown() throws SQLException { t.close(); }
 
+	/**
+	 * S4: pressing Cancel on the confirmation leaves the prompt unchanged.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S4: Cancel on the confirmation leaves the prompt unchanged")
 	void cancelKeepsPrompt() throws SQLException {
@@ -46,6 +67,7 @@ class PromptDeleteTest {
 		assertNotNull(t.db.getPrompt(id));
 	}
 
+	/** S4: after confirming, the prompt is gone from the staff list and never shown to students. */
 	@Test
 	@DisplayName("S4: after confirming, the prompt is gone from the list and never shown")
 	void confirmRemovesEverywhere() {
@@ -55,6 +77,11 @@ class PromptDeleteTest {
 				.tipTexts(CoachingPromptList.draft("", "", "", "", null)));
 	}
 
+	/**
+	 * S4: deleting a prompt that is already gone reports it and changes nothing.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S4: deleting a prompt that is already gone reports it and changes nothing")
 	void missingPromptReportsNotFound() throws SQLException {
@@ -64,6 +91,11 @@ class PromptDeleteTest {
 		assertEquals(0, t.count("coachingPromptsDB"));
 	}
 
+	/**
+	 * S4: a Contributor cannot delete a prompt, and it remains.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("S4: a contributor cannot delete a prompt, and it remains")
 	void deniesNonStaffDelete() throws SQLException {

@@ -43,6 +43,10 @@ import entityClasses.LessonsLearned;
  */
 class CoachingPromptTest {
 
+	/** Default constructor, used by JUnit to create a new instance for each test. */
+	CoachingPromptTest() {
+	}
+
 	/** A description long enough that a "shorter than 20" prompt does not fire. */
 	private static final String LONG_TEXT = "I learned to start the homework two days earlier.";
 
@@ -84,18 +88,29 @@ class CoachingPromptTest {
 
 	*/
 
+	/**
+	 * CP2: prompt text of 1, 100, or 200 characters is accepted.
+	 *
+	 * @param length is the text length to try
+	 */
 	@ParameterizedTest(name = "CP2: text of length {0} is accepted")
 	@ValueSource(ints = { 1, 100, 200 })
 	void validTextLengths(int length) {
 		assertEquals("", CoachingPrompt.validateText("x".repeat(length)));
 	}
 
+	/**
+	 * CP2: prompt text of 0 or 201 characters is refused.
+	 *
+	 * @param length is the text length to try
+	 */
 	@ParameterizedTest(name = "CP2: text of length {0} is refused")
 	@ValueSource(ints = { 0, 201 })
 	void invalidTextLengths(int length) {
 		assertNotEquals("", CoachingPrompt.validateText("x".repeat(length)));
 	}
 
+	/** CP2: null and spaces-only text are refused, and spaces around the text are trimmed. */
 	@Test
 	@DisplayName("CP2: null and spaces-only text are refused; spaces around text are trimmed")
 	void blankText() {
@@ -106,12 +121,14 @@ class CoachingPromptTest {
 		assertEquals("Say what you would change.", p.getText());
 	}
 
+	/** CP2: setText throws for invalid text, so an invalid prompt object cannot exist. */
 	@Test
 	@DisplayName("CP2: an invalid text cannot be put into a prompt object")
 	void setterRefusesBadText() {
 		assertThrows(IllegalArgumentException.class, () -> new CoachingPrompt().setText(""));
 	}
 
+	/** CP3: a rule without a field or without a trigger is refused. */
 	@Test
 	@DisplayName("CP3: a missing field or trigger is refused")
 	void missingFieldOrTrigger() {
@@ -119,6 +136,11 @@ class CoachingPromptTest {
 		assertNotEquals("", CoachingPrompt.validateRule(LessonField.TITLE, null, ""));
 	}
 
+	/**
+	 * CP4: SHORTER_THAN settings from 1 to 2000 (spaces allowed around them) are accepted.
+	 *
+	 * @param value is the SHORTER_THAN setting to try
+	 */
 	@ParameterizedTest(name = "CP4: SHORTER_THAN \"{0}\" is accepted")
 	@ValueSource(strings = { "1", "20", "2000", " 50 " })
 	void validLengths(String value) {
@@ -126,6 +148,11 @@ class CoachingPromptTest {
 				Trigger.SHORTER_THAN, value));
 	}
 
+	/**
+	 * CP4: SHORTER_THAN settings that are out of range or not whole numbers are refused.
+	 *
+	 * @param value is the SHORTER_THAN setting to try
+	 */
 	@ParameterizedTest(name = "CP4: SHORTER_THAN \"{0}\" is refused")
 	@ValueSource(strings = { "0", "2001", "-5", "abc", "", "1.5" })
 	void invalidLengths(String value) {
@@ -133,6 +160,11 @@ class CoachingPromptTest {
 				Trigger.SHORTER_THAN, value));
 	}
 
+	/**
+	 * CP4: every lesson category, in any letter case, is accepted for CATEGORY_IS.
+	 *
+	 * @param value is the category name to try
+	 */
 	@ParameterizedTest(name = "CP4: CATEGORY_IS \"{0}\" is accepted")
 	@ValueSource(strings = { "GENERAL", "HOMEWORK", "EXAM", "PROJECTS", "exam" })
 	void validCategories(String value) {
@@ -140,6 +172,11 @@ class CoachingPromptTest {
 				Trigger.CATEGORY_IS, value));
 	}
 
+	/**
+	 * CP4: an unknown or empty category is refused for CATEGORY_IS.
+	 *
+	 * @param value is the category name to try
+	 */
 	@ParameterizedTest(name = "CP4: CATEGORY_IS \"{0}\" is refused")
 	@ValueSource(strings = { "QUIZ", "" })
 	void invalidCategories(String value) {
@@ -147,6 +184,7 @@ class CoachingPromptTest {
 				Trigger.CATEGORY_IS, value));
 	}
 
+	/** CP4: CATEGORY_IS is refused on any field other than the category. */
 	@Test
 	@DisplayName("CP4: CATEGORY_IS only makes sense on the category field")
 	void categoryTriggerOnWrongField() {
@@ -154,6 +192,7 @@ class CoachingPromptTest {
 				Trigger.CATEGORY_IS, "EXAM"));
 	}
 
+	/** CP4: EMPTY is accepted with no setting and refused with one. */
 	@Test
 	@DisplayName("CP4: EMPTY takes no setting")
 	void emptyTakesNoValue() {
@@ -161,6 +200,7 @@ class CoachingPromptTest {
 		assertNotEquals("", CoachingPrompt.validateRule(LessonField.TITLE, Trigger.EMPTY, "5"));
 	}
 
+	/** CP5: prompts with the same rule and text (ignoring case) are duplicates; a different setting is not. */
 	@Test
 	@DisplayName("CP5: two prompts with the same rule and text (ignoring case) are duplicates")
 	void duplicates() {
@@ -179,8 +219,14 @@ class CoachingPromptTest {
 
 	/** Three sample prompts, rebuilt before every test, used by the CP8, CP10 and CP11 tests. */
 	private CoachingPromptList list;
-	private CoachingPrompt titleEmpty, shortDescription, examCategory;
+	/** Sample prompt shown while the title is empty. */
+	private CoachingPrompt titleEmpty;
+	/** Sample prompt shown while the description is shorter than 20 characters. */
+	private CoachingPrompt shortDescription;
+	/** Sample prompt shown while the category is EXAM. */
+	private CoachingPrompt examCategory;
 
+	/** Rebuilds the three sample prompts and the list holding them before every test. */
 	@BeforeEach
 	void setUpSampleList() {
 		list = new CoachingPromptList();
@@ -194,6 +240,7 @@ class CoachingPromptTest {
 		list.add(examCategory);
 	}
 
+	/** CP10: an empty draft shows the empty-title and short-description prompts. */
 	@Test
 	@DisplayName("CP10: an empty draft gets the empty-title and short-description prompts")
 	void emptyDraft() {
@@ -203,12 +250,19 @@ class CoachingPromptTest {
 		assertTrue(shown.contains(shortDescription));
 	}
 
+	/** CP10: a complete draft shows no prompts. */
 	@Test
 	@DisplayName("CP10: a complete draft gets no prompts")
 	void completeDraft() {
 		assertTrue(list.promptsFor(draft("Start early", LONG_TEXT, "HOMEWORK")).isEmpty());
 	}
 
+	/**
+	 * CP10: the "shorter than 20" prompt shows for descriptions of 0 and 19 characters, but not 20 or 21.
+	 *
+	 * @param length is the description length to try
+	 * @param shown is true if the prompt should be shown
+	 */
 	@ParameterizedTest(name = "CP10: a description of length {0} shows the prompt: {1}")
 	@CsvSource({ "0, true", "19, true", "20, false", "21, false" })
 	void shorterThanBoundary(int length, boolean shown) {
@@ -218,6 +272,12 @@ class CoachingPromptTest {
 		assertEquals(shown, result.contains(shortDescription));
 	}
 
+	/**
+	 * CP10: the exam prompt shows for EXAM in any case or spacing, and not for another category.
+	 *
+	 * @param category is the category typed in the draft
+	 * @param shown is true if the exam prompt should be shown
+	 */
 	@ParameterizedTest(name = "CP10: category \"{0}\" shows the exam prompt: {1}")
 	@CsvSource({ "EXAM, true", "exam, true", "' Exam ', true", "HOMEWORK, false" })
 	void categoryMatch(String category, boolean shown) {
@@ -225,6 +285,7 @@ class CoachingPromptTest {
 		assertEquals(shown, result.contains(examCategory));
 	}
 
+	/** CP8: a prompt that is turned off is never shown. */
 	@Test
 	@DisplayName("CP8: a prompt that is turned off is never shown")
 	void disabledNotShown() {
@@ -232,6 +293,7 @@ class CoachingPromptTest {
 		assertFalse(list.promptsFor(draft("", LONG_TEXT, "GENERAL")).contains(titleEmpty));
 	}
 
+	/** CP11: a null draft, a draft with missing fields, and a draft with null fields never throw; missing text counts as empty. */
 	@Test
 	@DisplayName("CP11: odd drafts never throw (null draft, missing and null fields)")
 	void oddDraftsNeverThrow() {
@@ -250,11 +312,20 @@ class CoachingPromptTest {
 
 	*/
 
+	/** JDBC URL of the separate in-memory test database. */
 	private static final String URL = "jdbc:h2:mem:hw3prompts;DB_CLOSE_DELAY=-1";
+	/** Username of the staff member used by the database tests. */
 	private static final String STAFF = "taAlex";
+	/** The test database, rebuilt for every test. */
 	private Database db;
+	/** A second, raw connection to the test database, used only to damage stored rows. */
 	private Connection raw;		// a second connection, used only to damage rows
 
+	/**
+	 * Opens a fresh in-memory test database before every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@BeforeEach
 	void setUp() throws SQLException {
 		// A separate in-memory database, rebuilt for every test, so tests never touch the
@@ -264,6 +335,11 @@ class CoachingPromptTest {
 		raw = DriverManager.getConnection(URL, "sa", "");
 	}
 
+	/**
+	 * Deletes the test database and closes both connections after every test.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@AfterEach
 	void tearDown() throws SQLException {
 		try (Statement s = raw.createStatement()) {
@@ -273,11 +349,17 @@ class CoachingPromptTest {
 		db.closeConnection();
 	}
 
+	/**
+	 * Builds the "shorter than 20" description prompt used by the database tests.
+	 *
+	 * @return a new prompt that has not been stored
+	 */
 	private CoachingPrompt shortDescription() {
 		return prompt("Say what you would do differently next time.",
 				LessonField.DESCRIPTION, Trigger.SHORTER_THAN, "20");
 	}
 
+	/** CP1: staff create a prompt, and reading it back from the database gives every value unchanged. */
 	@Test
 	@DisplayName("CP1: staff create a prompt and it is read back unchanged")
 	void createAndReadBack() {
@@ -296,12 +378,14 @@ class CoachingPromptTest {
 			() -> assertEquals(STAFF, read.getUpdatedBy()));
 	}
 
+	/** CP1: an Admin can create prompts, the same as staff. */
 	@Test
 	@DisplayName("CP1: Admin counts as staff")
 	void adminIsStaff() {
 		assertEquals("", db.createPrompt(shortDescription(), "admin", LessonsLearned.ROLE_ADMIN));
 	}
 
+	/** CP2-CP4: a prompt with no text and no rule is refused, and nothing is saved. */
 	@Test
 	@DisplayName("CP2-CP4: an invalid prompt is refused and nothing is saved")
 	void invalidPromptNotSaved() {
@@ -310,6 +394,7 @@ class CoachingPromptTest {
 		assertEquals(0, db.getAllPrompts().size());
 	}
 
+	/** CP5: a duplicate prompt is refused, and only one copy is stored. */
 	@Test
 	@DisplayName("CP5: a duplicate prompt is refused")
 	void duplicateRefused() {
@@ -319,6 +404,11 @@ class CoachingPromptTest {
 		assertEquals(1, db.getAllPrompts().size());
 	}
 
+	/**
+	 * CP6: roles other than Staff and Admin (including lower-case "staff") cannot create a prompt.
+	 *
+	 * @param role is the role to try
+	 */
 	@ParameterizedTest(name = "CP6: role \"{0}\" cannot create a prompt")
 	@ValueSource(strings = { "Contributor", "Student", "", "staff" })
 	void nonStaffCannotCreate(String role) {
@@ -329,6 +419,7 @@ class CoachingPromptTest {
 		assertEquals(0, db.getAllPrompts().size());
 	}
 
+	/** CP6: a Contributor cannot edit, turn off, or delete a prompt, and it stays unchanged. */
 	@Test
 	@DisplayName("CP6: a non-staff user cannot edit, turn off or delete a prompt")
 	void nonStaffCannotChange() {
@@ -345,6 +436,7 @@ class CoachingPromptTest {
 		assertTrue(stored.isEnabled());
 	}
 
+	/** CP7: staff edit a prompt, and the new text, rule, and editor are saved. */
 	@Test
 	@DisplayName("CP7: staff edit a prompt; the change and the editor are saved")
 	void staffEdit() {
@@ -359,6 +451,7 @@ class CoachingPromptTest {
 		assertEquals("profKim", read.getUpdatedBy());
 	}
 
+	/** CP7: editing a prompt into a copy of another prompt is refused. */
 	@Test
 	@DisplayName("CP7: an edit into a duplicate of another prompt is refused")
 	void editIntoDuplicate() {
@@ -371,6 +464,7 @@ class CoachingPromptTest {
 		assertNotEquals("", db.updatePrompt(b, STAFF, CoachingPrompt.ROLE_STAFF));
 	}
 
+	/** CP8: staff turn a prompt off and on, and students only see it while it is on. */
 	@Test
 	@DisplayName("CP8: staff turn a prompt off and on; students only see it while on")
 	void turnOffAndOn() {
@@ -384,6 +478,7 @@ class CoachingPromptTest {
 		assertEquals(1, db.getPromptsForDraft(shortDraft).size());
 	}
 
+	/** CP9: staff delete a prompt; deleting it again gives an error message, not a crash. */
 	@Test
 	@DisplayName("CP9: staff delete a prompt; deleting it again gives an error, not a crash")
 	void delete() {
@@ -394,6 +489,13 @@ class CoachingPromptTest {
 		assertTrue(db.deletePrompt(p.getId(), STAFF, CoachingPrompt.ROLE_STAFF).contains("No prompt"));
 	}
 
+	/**
+	 * CP12: a prompt with a damaged stored value is skipped and reported, and the other prompts still load.
+	 *
+	 * @param column is the database column to damage
+	 * @param value is the bad value written into that column
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@ParameterizedTest(name = "CP12: a stored {0} of \"{1}\" is skipped, the rest still load")
 	@CsvSource({ "promptField, BOGUS", "promptTrigger, NEVER", "triggerValue, abc",
 			"promptText, ''" })
@@ -416,6 +518,11 @@ class CoachingPromptTest {
 		assertDoesNotThrow(() -> db.getPromptsForDraft(draft("", "", "")));
 	}
 
+	/**
+	 * CP12: a prompt with a NULL stored field is skipped.
+	 *
+	 * @throws SQLException if the test database cannot be opened or changed
+	 */
 	@Test
 	@DisplayName("CP12: a NULL in a stored prompt is skipped")
 	void nullColumnSkipped() throws SQLException {
