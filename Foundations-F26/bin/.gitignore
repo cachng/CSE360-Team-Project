@@ -9,3 +9,17 @@
 /passwordPopUpWindow/
 /hw3Tests/
 /guiManageInvitations/
+/applicationMain/
+/database/
+/guiAddRemoveRoles/
+/guiAdminHome/
+/guiContributorHome/
+/guiCuratorHome/
+/guiFirstAdmin/
+/guiMultipleRoleDispatch/
+/guiNewAccount/
+/guiNewLessonsLearned/
+/guiTools/
+/guiUserLogin/
+/guiUserUpdate/
+/roleTests/

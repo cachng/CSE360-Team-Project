@@ -40,7 +40,9 @@ public class User {
     private boolean role2;
     /** True if the user plays the Curator role (TP4). */
     private boolean curator;
-
+    
+    /** The temporary password for the user. */
+    private String tempPassword;
     
     /*****
      * <p> Method: User() </p>
@@ -357,5 +359,28 @@ public class User {
     	if (role2) numRoles++;
     	if (curator) numRoles++;
     	return numRoles;
+    	
+    	
+    }
+    
+    /*****
+     * <p> Method: boolean hasTempPassword() </p>
+     */
+    public boolean hasTempPassword() { 
+    	return this.tempPassword != null && !this.tempPassword.isEmpty(); 
+    }
+
+    /*****
+     * <p> Method: String getTempPassword() </p>
+     */
+    public String getTempPassword() { 
+    	return tempPassword; 
+    }
+    
+    /*****
+     * <p> Method: void setTempPassword(String s) </p>
+     */
+    public void setTempPassword(String s) { 
+    	this.tempPassword = s; 
     }
 }

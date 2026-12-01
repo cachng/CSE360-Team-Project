@@ -24,6 +24,7 @@ import entityClasses.LessonsLearned;
 import entityClasses.LessonsLearnedList;
 import entityClasses.User;
 
+
 /*******
  * <p> Title: Database Class. </p>
  * 
@@ -80,9 +81,12 @@ public class Database {
 	private boolean currentContributor;
 	private boolean currentNewRole2;
 	private boolean currentCurator;
+	// Variables for temporary password handling
+		private boolean tempPassword;
+		private String TemporaryPassword;
 
-	/** Number of days an invitation stays valid when no deadline is given (used by the GUI). */
-	public static final int DEFAULT_INVITATION_DAYS = 7;
+		/** Number of days an invitation stays valid when no deadline is given (used by the GUI). */
+		public static final int DEFAULT_INVITATION_DAYS = 7;
 
 	/*******
 	 * <p> Method: Database </p>
@@ -354,6 +358,17 @@ public class Database {
 	}
 	
 	public boolean deleteUser(String username) {
+	    String query = "DELETE FROM userDB WHERE userName = ?";
+	    try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+	        pstmt.setString(1, username);
+	        int affectedRows = pstmt.executeUpdate();
+	        return affectedRows > 0;
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	        return false;
+	    }
+	}
+	
 /*******
  *  <p> Method: List getUserList() </p>
  *  
@@ -1217,6 +1232,11 @@ public boolean loginContributor(User user) {
 	 */
 	public String getCurrentPassword() { return currentPassword;};
 
+	
+	public boolean hasTempPassword() {return tempPassword;}
+	
+	public String getTempPassword() {return TemporaryPassword;}
+	
 	
 	/*******
 	 * <p> Method: String getCurrentFirstName() </p>
