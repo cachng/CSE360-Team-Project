@@ -1237,6 +1237,34 @@ public boolean loginContributor(User user) {
 	
 	public String getTempPassword() {return TemporaryPassword;}
 	
+	/*******
+	 * <p> Method: boolean setTempPassword(String username, String otp) </p>
+	 * 
+	 * <p> Description: Updates the user's password to a one-time password and sets 
+	 * the temporary password flags so they are forced to reset it upon login. </p>
+	 */
+	public boolean setTempPassword(String username, String otp) {
+	    String query = "UPDATE userDB SET password = ?, tempPassword = TRUE, TemporaryPassword = ? WHERE userName = ?";
+	    try (PreparedStatement pstmt = connection.prepareStatement(query)) {
+	        pstmt.setString(1, otp);
+	        pstmt.setString(2, otp);
+	        pstmt.setString(3, username);
+	        
+	        int affectedRows = pstmt.executeUpdate();
+	        
+	        // If the updated user is the one currently logged in, update local variables
+	        if (affectedRows > 0 && username.equals(currentUsername)) {
+	            currentPassword = otp;
+	            tempPassword = true;
+	            TemporaryPassword = otp;
+	        }
+	        
+	        return affectedRows > 0;
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	        return false;
+	    }
+	}
 	
 	/*******
 	 * <p> Method: String getCurrentFirstName() </p>
