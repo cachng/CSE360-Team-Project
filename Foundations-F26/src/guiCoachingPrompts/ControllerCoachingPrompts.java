@@ -22,9 +22,10 @@ import javafx.scene.control.ButtonType;
  */
 public class ControllerCoachingPrompts {
 
+	/** The shared Database object created in FoundationsMain. */
 	private static Database theDatabase = applicationMain.FoundationsMain.database;
 
-	// The prompts in the same order as the lines in the list, so a line number finds its prompt.
+	/** The prompts in the same order as the lines in the list, so a line number finds its prompt. */
 	private static List<CoachingPrompt> shownPrompts = new ArrayList<>();
 
 	/**
@@ -33,11 +34,21 @@ public class ControllerCoachingPrompts {
 	public ControllerCoachingPrompts() {
 	}
 
+	/**
+	 * Gets the logged-in staff member's username, passed to the Model as the acting user.
+	 *
+	 * @return the username, or "" if no one is logged in
+	 */
 	private static String userName() {
 		if (ViewCoachingPrompts.theUser == null) return "";
 		return ViewCoachingPrompts.theUser.getUserName();
 	}
 
+	/**
+	 * Finds the prompt for the line selected in the list.
+	 *
+	 * @return the selected prompt, or null if no line is selected
+	 */
 	private static CoachingPrompt selectedPrompt() {
 		int index = ViewCoachingPrompts.list_Prompts.getSelectionModel().getSelectedIndex();
 		if (index < 0 || index >= shownPrompts.size()) return null;
@@ -145,6 +156,12 @@ public class ControllerCoachingPrompts {
 				ViewCoachingPrompts.theUser);
 	}
 
+	/**
+	 * Shows the Model's error, or refreshes the page and shows the success message.
+	 *
+	 * @param result is the Model's result; "" means success
+	 * @param success is the message shown on success
+	 */
 	private static void finish(String result, String success) {
 		if (!result.isEmpty()) {
 			showError(result);
@@ -156,6 +173,11 @@ public class ControllerCoachingPrompts {
 		ViewCoachingPrompts.alertDone.showAndWait();
 	}
 
+	/**
+	 * Shows an error message and waits for staff to close it.
+	 *
+	 * @param message is the message to show
+	 */
 	private static void showError(String message) {
 		ViewCoachingPrompts.alertError.setContentText(message);
 		ViewCoachingPrompts.alertError.showAndWait();

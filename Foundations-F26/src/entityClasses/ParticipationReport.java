@@ -20,11 +20,26 @@ import java.util.List;
  */
 public class ParticipationReport {
 
+	/** Creates an empty report; build() and refused() make the reports the page uses. */
+	public ParticipationReport() {
+	}
+
 	/** The message a user who is not staff gets instead of the report. */
 	public static final String STAFF_ONLY = "Only staff can view the participation report.";
 
 	/** The columns the report can be sorted by. */
-	public enum Column { CONTRIBUTOR, ACTIVITY, MODULES, HOURS, LAST_ACTIVE }
+	public enum Column {
+		/** The contributor's username. */
+		CONTRIBUTOR,
+		/** Lessons written plus experiences recorded. */
+		ACTIVITY,
+		/** The number of different modules the contributor's lessons are in. */
+		MODULES,
+		/** The hours logged. */
+		HOURS,
+		/** When one of the contributor's lessons last changed. */
+		LAST_ACTIVE
+	}
 
 	/*******
 	 * <p> Title: Row Class. </p>
@@ -32,49 +47,96 @@ public class ParticipationReport {
 	 * <p> Description: One contributor's line in the report.</p>
 	 */
 	public static class Row {
+		/** The contributor's username. */
 		private String contributor;
+		/** Lessons written plus experiences recorded. */
 		private int activityCount = 0;
+		/** The different modules the contributor's lessons are in. */
 		private List<Integer> modules = new ArrayList<>();
+		/** The total hours logged in the contributor's experiences. */
 		private double hoursLogged = 0;
+		/** When one of the contributor's lessons last changed, or null if never. */
 		private LocalDateTime lastActive = null;
+		/** How many of the contributor's lessons the database could not read. */
 		private int unreadableRecords = 0;
 
+		/**
+		 * Creates an empty row for one contributor.
+		 *
+		 * @param contributor is the contributor's username
+		 */
 		Row(String contributor) {
 			this.contributor = contributor;
 		}
 
-		/** @return the contributor's username */
+		/**
+		 * Returns the contributor's username.
+		 *
+		 * @return the contributor's username
+		 */
 		public String getContributor() { return contributor; }
 
-		/** @return lessons written plus experiences recorded */
+		/**
+		 * Returns lessons written plus experiences recorded.
+		 *
+		 * @return lessons written plus experiences recorded
+		 */
 		public int getActivityCount() { return activityCount; }
 
-		/** @return the number of different modules the contributor's lessons are in */
+		/**
+		 * Returns the number of different modules the contributor's lessons are in.
+		 *
+		 * @return the number of different modules the contributor's lessons are in
+		 */
 		public int getModulesTouched() { return modules.size(); }
 
-		/** @return the hours logged, rounded to one decimal */
+		/**
+		 * Returns the hours logged, rounded to one decimal.
+		 *
+		 * @return the hours logged, rounded to one decimal
+		 */
 		public double getHoursLogged() { return Math.round(hoursLogged * 10) / 10.0; }
 
-		/** @return when one of the contributor's lessons last changed, or null if never */
+		/**
+		 * Returns when one of the contributor's lessons last changed, or null if never.
+		 *
+		 * @return when one of the contributor's lessons last changed, or null if never
+		 */
 		public LocalDateTime getLastActive() { return lastActive; }
 
-		/** @return the hours as shown on the page, for example "3.5" */
+		/**
+		 * Returns the hours as shown on the page, for example "3.5".
+		 *
+		 * @return the hours as shown on the page, for example "3.5"
+		 */
 		public String hoursText() { return String.format("%.1f", getHoursLogged()); }
 
-		/** @return the last active date as shown on the page, or "Never" */
+		/**
+		 * Returns the last active date as shown on the page, or "Never".
+		 *
+		 * @return the last active date as shown on the page, or "Never"
+		 */
 		public String lastActiveText() {
 			if (lastActive == null) return "Never";
 			return lastActive.toLocalDate().toString();
 		}
 
-		/** @return "" or a note such as "1 record unavailable" */
+		/**
+		 * Returns "" or a note such as "1 record unavailable".
+		 *
+		 * @return "" or a note such as "1 record unavailable"
+		 */
 		public String noteText() {
 			if (unreadableRecords == 0) return "";
 			if (unreadableRecords == 1) return "1 record unavailable";
 			return unreadableRecords + " records unavailable";
 		}
 
-		/** @return the row as one line of the page */
+		/**
+		 * Returns the row as one line of the page.
+		 *
+		 * @return the row as one line of the page
+		 */
 		@Override
 		public String toString() {
 			return String.format("%-16s %8d %8d %8s   %-12s %s", contributor, activityCount,
@@ -82,7 +144,10 @@ public class ParticipationReport {
 		}
 	}
 
+	/** The rows, one per contributor, in their current order. */
 	private List<Row> rows = new ArrayList<>();
+
+	/** "" when the report could be built, else the message to show. */
 	private String error = "";
 
 	/**
@@ -142,13 +207,23 @@ public class ParticipationReport {
 		return report;
 	}
 
-	/** @return "" when the report could be built, else the message to show */
+	/**
+	 * Returns "" when the report could be built, else the message to show.
+	 *
+	 * @return "" when the report could be built, else the message to show
+	 */
 	public String getError() { return error; }
 
-	/** @return the rows in their current order */
+	/**
+	 * Returns the rows in their current order.
+	 *
+	 * @return the rows in their current order
+	 */
 	public List<Row> getRows() { return rows; }
 
 	/**
+	 * Finds one contributor's row.
+	 *
 	 * @param contributor is a username
 	 * @return that contributor's row, or null if there is none
 	 */
@@ -159,6 +234,12 @@ public class ParticipationReport {
 		return null;
 	}
 
+	/**
+	 * Finds a contributor's row, adding an empty one if there is none yet.
+	 *
+	 * @param contributor is a username
+	 * @return that contributor's row
+	 */
 	private Row findOrAdd(String contributor) {
 		Row row = rowFor(contributor);
 		if (row == null) {
@@ -194,6 +275,15 @@ public class ParticipationReport {
 		return sorted;
 	}
 
+	/**
+	 * Decides whether row a goes before row b when sorting.  Ties are put in name order.
+	 *
+	 * @param a is the first row
+	 * @param b is the second row
+	 * @param column is the column to sort by
+	 * @param ascending is true for smallest first
+	 * @return true if a goes before b
+	 */
 	private static boolean comesBefore(Row a, Row b, Column column, boolean ascending) {
 		int result = compare(a, b, column);
 		if (!ascending) result = -result;
@@ -222,6 +312,12 @@ public class ParticipationReport {
 		return a.contributor.compareToIgnoreCase(b.contributor);
 	}
 
+	/**
+	 * Reads a stored date, treating a missing or damaged date as no date.
+	 *
+	 * @param date is the stored date in ISO format
+	 * @return the date, or null if it cannot be read
+	 */
 	private static LocalDateTime parseDate(String date) {
 		try {
 			return LocalDateTime.parse(date);

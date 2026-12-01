@@ -34,6 +34,7 @@ public class ModelCoachingPrompts {
 	/** S5: what the preview says to anyone who is not staff. */
 	public static final String STAFF_ONLY_PREVIEW = "Only staff can preview coaching prompts.";
 
+	/** Not used: this class only has static methods. */
 	private ModelCoachingPrompts() {}
 
 	/*******

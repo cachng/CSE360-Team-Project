@@ -7,29 +7,47 @@ import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Title: StaffEndorsementService
- * 
- * Description: Handles the logic for staff members (TAs and Instructors) to review,
- * endorse, or revoke endorsements on student lessons.
- * It checks user permissions, makes sure review notes are valid, and keeps track
- * of which lessons are currently endorsed.
- * 
- * Author: Samuel Joseph (Team 37)
+/*******
+ * <p> Title: StaffEndorsementService Class. </p>
+ *
+ * <p> Description: Handles the logic for staff members (TAs and Instructors) to review,
+ * endorse, or revoke endorsements on student lessons.  It checks user permissions, makes sure
+ * review notes are valid, and keeps track of which lessons are currently endorsed. </p>
+ *
+ * <p> In this prototype the endorsements are kept in memory, one {@link LessonEndorsement}
+ * per lesson id, so they are lost when the application closes. </p>
+ *
+ * @author Samuel Joseph (Team 37)
+ *
+ * @version 1.00	2026-11-17 Initial version for the TP3 Staff endorsement epic
  */
 public class StaffEndorsementService {
 
-    // Simple role constants
+    /** Name of the Admin role, which may endorse and revoke endorsements. */
     public static final String ROLE_ADMIN = "Admin";
+
+    /** Name of the Staff role (TAs and Instructors), which may endorse and revoke endorsements. */
     public static final String ROLE_STAFF = "Staff";
+
+    /** Name of the Contributor role, which may not endorse lessons. */
     public static final String ROLE_CONTRIBUTOR = "Contributor";
 
-    // Notes length limits
+    /** Longest allowed endorsement or revocation note, so it fits in an H2 database column. */
     public static final int MAX_NOTES_LENGTH = 2000;
+
+    /** Shortest allowed endorsement or revocation note; notes cannot be blank. */
     public static final int MIN_NOTES_LENGTH = 1;
 
-    // A simple map to store endorsements by lesson ID for this prototype
+    /** The endorsement records, keyed by lesson id (an in-memory store for this prototype). */
     private final Map<Integer, LessonEndorsement> endorsementTable = new HashMap<>();
+
+    /**
+     * <p> Constructor: StaffEndorsementService() </p>
+     *
+     * <p> Description: Creates a service with no endorsements recorded yet. </p>
+     */
+    public StaffEndorsementService() {
+    }
 
     /**
      * Checks if the user is allowed to endorse lessons.

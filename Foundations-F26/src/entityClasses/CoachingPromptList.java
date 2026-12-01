@@ -26,7 +26,10 @@ public class CoachingPromptList {
 	/** What a student sees beside the lesson form when no prompt matches (TP3 S7). */
 	public static final String NO_TIPS = "No tips right now - keep going!";
 
+	/** The prompts in this list, in the order they were added. */
 	private final List<CoachingPrompt> prompts = new ArrayList<>();
+
+	/** How many damaged stored prompts were skipped while building this list. */
 	private int skippedCount = 0;
 
 	/*******
@@ -91,7 +94,11 @@ public class CoachingPromptList {
 	/** Count one stored prompt that could not be read because it was damaged. */
 	public void addSkipped() { skippedCount++; }
 
-	/** @return how many damaged stored prompts were skipped while building this list */
+	/**
+	 * Returns how many damaged stored prompts were skipped while building this list.
+	 * 
+	 * @return how many damaged stored prompts were skipped while building this list
+	 */
 	public int getSkippedCount() { return skippedCount; }
 
 	/**
@@ -106,18 +113,32 @@ public class CoachingPromptList {
 	}
 
 	/**
+	 * Checks whether this exact prompt object is in the list.
+	 *
 	 * @param prompt is the prompt to look for
 	 * @return true if this exact prompt object is in the list
 	 */
 	public boolean contains(CoachingPrompt prompt) { return prompts.contains(prompt); }
 
-	/** @return a read-only view of the prompts */
+	/**
+	 * Returns a read-only view of the prompts.
+	 * 
+	 * @return a read-only view of the prompts
+	 */
 	public List<CoachingPrompt> getAll() { return Collections.unmodifiableList(prompts); }
 
-	/** @return the number of prompts */
+	/**
+	 * Returns the number of prompts.
+	 * 
+	 * @return the number of prompts
+	 */
 	public int size() { return prompts.size(); }
 
-	/** @return true if there are no prompts */
+	/**
+	 * Returns true if there are no prompts.
+	 * 
+	 * @return true if there are no prompts
+	 */
 	public boolean isEmpty() { return prompts.isEmpty(); }
 
 	/*******

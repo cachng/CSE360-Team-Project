@@ -24,13 +24,31 @@ import java.util.Arrays;
 public class CoachingPrompt {
 
 	/** The lesson fields a prompt can be about, matching the New Lesson Learned form. */
-	public enum LessonField { TITLE, DESCRIPTION, CATEGORY, MODULE, EXPERIENCE }
+	public enum LessonField {
+		/** The lesson's title. */
+		TITLE,
+		/** The lesson's description. */
+		DESCRIPTION,
+		/** The lesson's category. */
+		CATEGORY,
+		/** The lesson's course module number. */
+		MODULE,
+		/** The lesson's experience information (what and how it was done, hours, effort). */
+		EXPERIENCE
+	}
 
 	/**
 	 * When a prompt appears: the field is EMPTY, its text is SHORTER_THAN a number of
 	 * characters, or (category field only) the chosen category IS a given category.
 	 */
-	public enum Trigger { EMPTY, SHORTER_THAN, CATEGORY_IS }
+	public enum Trigger {
+		/** The prompt appears while the field is empty. */
+		EMPTY,
+		/** The prompt appears while the field has fewer characters than the trigger value. */
+		SHORTER_THAN,
+		/** The prompt appears while the chosen category is the trigger value (category field only). */
+		CATEGORY_IS
+	}
 
 	/** The longest prompt text, so the advice fits beside the lesson form. */
 	public static final int TEXT_MAX = 200;
@@ -41,13 +59,26 @@ public class CoachingPrompt {
 	/** The role name for course staff (instructors, TAs, graders). */
 	public static final String ROLE_STAFF = "Staff";
 
-	private int id;					// 0 until the database stores the prompt
-	private String text;			// the advice the student sees
-	private LessonField field;		// null until a rule is set
-	private Trigger trigger;		// null until a rule is set
-	private String triggerValue;	// "" for EMPTY, a number for SHORTER_THAN, a category name for CATEGORY_IS
-	private boolean enabled;		// staff can turn a prompt off without deleting it
-	private String updatedBy;		// the staff member who last created or changed it
+	/** The database id; 0 until the database stores the prompt. */
+	private int id;
+
+	/** The advice the student sees. */
+	private String text;
+
+	/** The lesson field the prompt is about; null until a rule is set. */
+	private LessonField field;
+
+	/** When the prompt appears; null until a rule is set. */
+	private Trigger trigger;
+
+	/** "" for EMPTY, a number for SHORTER_THAN, or a category name for CATEGORY_IS. */
+	private String triggerValue;
+
+	/** True if students can see the prompt; staff can turn a prompt off without deleting it. */
+	private boolean enabled;
+
+	/** Username of the staff member who last created or changed the prompt. */
+	private String updatedBy;
 
 	/*******
 	 * <p> Method: CoachingPrompt() </p>
@@ -71,19 +102,47 @@ public class CoachingPrompt {
 
 	*/
 
-	/** @return the database id, or 0 if the prompt has not been stored */
+	/**
+	 * Returns the database id, or 0 if the prompt has not been stored.
+	 * 
+	 * @return the database id, or 0 if the prompt has not been stored
+	 */
 	public int getId() { return id; }
-	/** @return the advice the student sees */
+	/**
+	 * Returns the advice the student sees.
+	 * 
+	 * @return the advice the student sees
+	 */
 	public String getText() { return text; }
-	/** @return the lesson field the prompt is about */
+	/**
+	 * Returns the lesson field the prompt is about.
+	 * 
+	 * @return the lesson field the prompt is about
+	 */
 	public LessonField getField() { return field; }
-	/** @return when the prompt appears */
+	/**
+	 * Returns when the prompt appears.
+	 * 
+	 * @return when the prompt appears
+	 */
 	public Trigger getTrigger() { return trigger; }
-	/** @return the trigger's setting ("" for EMPTY) */
+	/**
+	 * Returns the trigger's setting ("" for EMPTY).
+	 * 
+	 * @return the trigger's setting ("" for EMPTY)
+	 */
 	public String getTriggerValue() { return triggerValue; }
-	/** @return true if students can see this prompt */
+	/**
+	 * Returns true if students can see this prompt.
+	 * 
+	 * @return true if students can see this prompt
+	 */
 	public boolean isEnabled() { return enabled; }
-	/** @return the username of the staff member who last created or changed the prompt */
+	/**
+	 * Returns the username of the staff member who last created or changed the prompt.
+	 * 
+	 * @return the username of the staff member who last created or changed the prompt
+	 */
 	public String getUpdatedBy() { return updatedBy; }
 
 	/**
@@ -146,6 +205,13 @@ public class CoachingPrompt {
 	 */
 	public void setUpdatedBy(String updatedBy) { this.updatedBy = updatedBy == null ? "" : updatedBy; }
 
+	/**
+	 * Helper used by the setters: turns a validator's error message into an exception.
+	 *
+	 * @param error is the result of a validator; "" means valid
+	 *
+	 * @throws IllegalArgumentException if error is not empty
+	 */
 	private static void check(String error) {
 		if (!error.isEmpty()) throw new IllegalArgumentException(error);
 	}

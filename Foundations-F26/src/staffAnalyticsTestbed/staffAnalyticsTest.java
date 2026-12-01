@@ -4,9 +4,27 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
+/***
+ * <p> Title: staffAnalyticsTest Class </p>
+ *
+ * <p> Description: JUnit tests for {@link staffAnalytics}.  Each test starts from a new,
+ * empty staffAnalytics object (JUnit creates a new instance of this class for every test),
+ * adds lessons to some categories, and checks the text from currentAnalysis().  The
+ * "positive" tests check that the expected counts are reported, and the "negative" tests
+ * check that a wrong set of counts is not reported. </p>
+ *
+ * @author TomatoT1 (Team 37)
+ *
+ * @version 1.00	2026-11-17 Initial version for the TP3 Staff analytics epic
+ */
 class staffAnalyticsTest {
 
+	/** The object under test; a new one is created for every test. */
 	staffAnalytics s = new staffAnalytics();
+
+	/** Default constructor, used by JUnit to create a new instance for each test. */
+	staffAnalyticsTest() {
+	}
 	
 	/***
 	 * <p> Title: testBase Test/"method" </p>

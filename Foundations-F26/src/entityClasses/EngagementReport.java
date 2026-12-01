@@ -21,6 +21,10 @@ import java.util.Set;
  */
 public class EngagementReport {
 
+	/** Creates an empty report; build() and refused() make the reports the page uses. */
+	public EngagementReport() {
+	}
+
 	/** How far back activity counts, in days. */
 	public static final int WINDOW_DAYS = 30;
 
@@ -31,7 +35,12 @@ public class EngagementReport {
 	public static final String STAFF_ONLY = "Only staff can view modules and lessons with no engagement.";
 
 	/** What a flagged item is. */
-	public enum Kind { MODULE, LESSON }
+	public enum Kind {
+		/** A course module with no recent activity in any of its lessons. */
+		MODULE,
+		/** A lesson that has not changed recently. */
+		LESSON
+	}
 
 	/*******
 	 * <p> Title: Item Class. </p>
@@ -39,12 +48,26 @@ public class EngagementReport {
 	 * <p> Description: One flagged module or lesson.</p>
 	 */
 	public static class Item {
+		/** MODULE or LESSON. */
 		private Kind kind;
+		/** The module number, or the lesson id. */
 		private int number;
+		/** The name shown for the item, for example "Module 4". */
 		private String label;
+		/** The newest activity, or null if there never was any. */
 		private LocalDateTime lastActivity;
+		/** True if staff have marked this item reviewed. */
 		private boolean reviewed;
 
+		/**
+		 * Creates one flagged item.
+		 *
+		 * @param kind is MODULE or LESSON
+		 * @param number is the module number or lesson id
+		 * @param label is the name shown for the item
+		 * @param lastActivity is the newest activity, or null if there never was any
+		 * @param reviewed is true if staff have marked the item reviewed
+		 */
 		Item(Kind kind, int number, String label, LocalDateTime lastActivity, boolean reviewed) {
 			this.kind = kind;
 			this.number = number;
@@ -53,22 +76,46 @@ public class EngagementReport {
 			this.reviewed = reviewed;
 		}
 
-		/** @return MODULE or LESSON */
+		/**
+		 * Returns MODULE or LESSON.
+		 *
+		 * @return MODULE or LESSON
+		 */
 		public Kind getKind() { return kind; }
 
-		/** @return the module number, or the lesson id */
+		/**
+		 * Returns the module number, or the lesson id.
+		 *
+		 * @return the module number, or the lesson id
+		 */
 		public int getNumber() { return number; }
 
-		/** @return the name shown for the item, for example "Module 4" */
+		/**
+		 * Returns the name shown for the item, for example "Module 4".
+		 *
+		 * @return the name shown for the item, for example "Module 4"
+		 */
 		public String getLabel() { return label; }
 
-		/** @return the newest activity, or null if there never was any */
+		/**
+		 * Returns the newest activity, or null if there never was any.
+		 *
+		 * @return the newest activity, or null if there never was any
+		 */
 		public LocalDateTime getLastActivity() { return lastActivity; }
 
-		/** @return true if staff have marked this item reviewed */
+		/**
+		 * Returns true if staff have marked this item reviewed.
+		 *
+		 * @return true if staff have marked this item reviewed
+		 */
 		public boolean isReviewed() { return reviewed; }
 
-		/** @return one line for the page */
+		/**
+		 * Returns one line for the page.
+		 *
+		 * @return one line for the page
+		 */
 		@Override
 		public String toString() {
 			String line = label + " - ";
@@ -79,7 +126,10 @@ public class EngagementReport {
 		}
 	}
 
+	/** The flagged items: modules first, then lessons. */
 	private List<Item> items = new ArrayList<>();
+
+	/** "" when the report could be built, else the message to show. */
 	private String error = "";
 
 	/**
@@ -95,6 +145,8 @@ public class EngagementReport {
 	}
 
 	/**
+	 * Builds the key a reviewed mark is stored under.
+	 *
 	 * @param kind is MODULE or LESSON
 	 * @param number is the module number or lesson id
 	 * @return the key a reviewed mark is stored under, for example "MODULE:4"
@@ -148,21 +200,43 @@ public class EngagementReport {
 		return report;
 	}
 
-	// Activity exactly WINDOW_DAYS ago still counts.
+	/**
+	 * Decides whether a time is inside the activity window.  Activity exactly WINDOW_DAYS ago
+	 * still counts; a time in the future does not.
+	 *
+	 * @param when is the time to check, or null for no activity
+	 * @param cutoff is the start of the window
+	 * @param now is the current time
+	 * @return true if the time is inside the window
+	 */
 	private static boolean isActive(LocalDateTime when, LocalDateTime cutoff, LocalDateTime now) {
 		return when != null && !when.isBefore(cutoff) && !when.isAfter(now);
 	}
 
-	/** @return "" when the report could be built, else the message to show */
+	/**
+	 * Returns "" when the report could be built, else the message to show.
+	 *
+	 * @return "" when the report could be built, else the message to show
+	 */
 	public String getError() { return error; }
 
-	/** @return every flagged item */
+	/**
+	 * Returns every flagged item.
+	 *
+	 * @return every flagged item
+	 */
 	public List<Item> getItems() { return items; }
 
-	/** @return true if nothing is flagged */
+	/**
+	 * Returns true if nothing is flagged.
+	 *
+	 * @return true if nothing is flagged
+	 */
 	public boolean isEmpty() { return items.isEmpty(); }
 
 	/**
+	 * Finds one flagged item.
+	 *
 	 * @param kind is MODULE or LESSON
 	 * @param number is the module number or lesson id
 	 * @return the flagged item, or null if that module or lesson is not flagged
@@ -174,6 +248,12 @@ public class EngagementReport {
 		return null;
 	}
 
+	/**
+	 * Reads a stored date, treating a missing or damaged date as no date.
+	 *
+	 * @param date is the stored date in ISO format
+	 * @return the date, or null if it cannot be read
+	 */
 	private static LocalDateTime parseDate(String date) {
 		try {
 			return LocalDateTime.parse(date);

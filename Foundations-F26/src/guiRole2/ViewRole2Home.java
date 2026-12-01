@@ -31,56 +31,120 @@ import staff.StaffEndorsementService;
 *
 * @author Samuel Joseph (Project Team 37)
 *
+* @version 1.00	2026-11-18 Initial version for the TP3 Viewer role
 */
 
 public class ViewRole2Home {
 	
 	// Screen dimensions
+
+	/** Width of the window, taken from FoundationsMain so every page is the same size. */
 	private static double width = applicationMain.FoundationsMain.WINDOW_WIDTH;
+
+	/** Height of the window, taken from FoundationsMain so every page is the same size. */
 	private static double height = applicationMain.FoundationsMain.WINDOW_HEIGHT;
 	
 	// Database and service references
+
+	/** The shared Database object created in FoundationsMain, used to read the lessons. */
 	private static Database theDatabase = applicationMain.FoundationsMain.database;
+
+	/** The staff endorsement records, used to show which lessons are endorsed. */
 	private static StaffEndorsementService endorsementService = new StaffEndorsementService();
 	
 	// Stage and User tracking
+
+	/** The application's main window, which this page is shown in. */
 	protected static Stage theStage;
+
+	/** The pane that holds every widget on this page. */
 	protected static Pane theRootPane;
+
+	/** The logged-in user. */
 	protected static User theUser;
+
+	/** The scene for this page. */
 	private static Scene theRole2HomeScene;
+
+	/** The single instance of this View; null until the page is first displayed. */
 	private static ViewRole2Home theView;
+
+	/** The number FoundationsMain uses to record that this home page is active. */
 	protected static final int theRole = 3;
 	
 	// ----- GUI Area 1: Header -----
+
+	/** Title shown at the top of the page. */
 	protected static Label label_PageTitle = new Label("Viewer & Reviewer Home Page");
+
+	/** Shows the username of the logged-in user. */
 	protected static Label label_UserDetails = new Label();
+
+	/** Opens the User Update page so the user can change their account. */
 	protected static Button button_UpdateThisUser = new Button("Account Update");
 	// TP3 staff pages: Coaching Prompts (S1-S6) and Participation (S8, S9)
+
+	/** Opens the staff Coaching Prompts page (TP3 S1-S6). */
 	protected static Button button_CoachingPrompts = new Button("Coaching Prompts");
+
+	/** Opens the staff Participation page (TP3 S8, S9). */
 	protected static Button button_Participation = new Button("Participation");
+
+	/** Separates the header from the lesson area. */
 	protected static Line line_Separator1 = new Line(20, 95, width - 20, 95);
 	
 	// ----- GUI Area 2: Action Buttons & Lesson Displays -----
+
+	/** Shows the full details of the selected lesson. */
 	protected static Button button_ViewDetails = new Button("View Lesson Details");
+
+	/** Endorses the selected lesson (currently only prints the lesson id to the console). */
 	protected static Button button_EndorseLesson = new Button("Endorse Lesson");
+
+	/** Revokes the selected lesson's endorsement (currently only prints the lesson id to the console). */
 	protected static Button button_RevokeEndorsement = new Button("Revoke Endorsement");
+
+	/** Reloads the list with every lesson, clearing any search. */
 	protected static Button button_RefreshList = new Button("Refresh Lessons");
 	// Search filer controls
+
+	/** Where the user types a search; pressing Enter also searches. */
 	protected static TextField text_Search = new TextField();
+
+	/** Shows only the lessons that match the search box. */
 	protected static Button button_Search = new Button("Search");
 	
+	/** Heading for the lesson list. */
 	protected static Label label_LessonsList = new Label("All Lessons Learned (Select one to view):");
+
+	/** The lessons, one per line; each line starts with "ID: n |" so the id can be read back. */
 	protected static ListView<String> listView_Lessons = new ListView<String>();
+
+	/** Heading for the details box. */
 	protected static Label label_DetailsHeader = new Label("Selected Lesson Details & Review Notes:");
+
+	/** Read-only box showing the selected lesson's details and endorsement. */
 	protected static TextArea textArea_Details = new TextArea();
 	
 	// ----- GUI Area 3: Footer -----
+
+	/** Separates the lesson area from the footer. */
 	protected static Line line_Separator4 = new Line(20, 525, width - 20, 525);
+
+	/** Logs the user out and returns to the login page. */
 	protected static Button button_Logout = new Button("Logout");
+
+	/** Ends the application. */
 	protected static Button button_Quit = new Button("Quit");
 	
 	/***********
-	 * Displays the Viewer / Reviewer Home Page.
+	 * <p> Method: displayRole2Home(Stage ps, User user) </p>
+	 * 
+	 * <p> Description: Displays the Viewer / Reviewer Home Page.  The window is built the first
+	 * time only; every visit reloads the lesson list. </p>
+	 * 
+	 * @param ps		the JavaFX Stage (window) to show the page in
+	 * @param user	the logged-in user
 	 */
 	
 	public static void displayRole2Home(Stage ps, User user) {
@@ -207,7 +271,13 @@ public class ViewRole2Home {
 	}
 	
 	/***********
-	 * Loads all student lessons from the database into the list view.
+	 * <p> Method: refreshLessonSearch(String query) </p>
+	 * 
+	 * <p> Description: Loads only the lessons that match the search into the list view.  The
+	 * match ignores case and looks at the title, the description, and the Curator's search
+	 * terms (see LessonsLearned.matchesSearch). </p>
+	 * 
+	 * @param query	the text typed into the search box
 	 */
 	public static void refreshLessonSearch(String query) {
 		ObservableList<String> items = FXCollections.observableArrayList();
@@ -233,6 +303,8 @@ public class ViewRole2Home {
 	
 	/**********
 	 * Gets the ID of the lesson currently selected in the list.
+	 * 
+	 * @return the selected lesson's id, or -1 if nothing (or a non-lesson line) is selected
 	 */
 	public static int getSelectedLessonId() {
 		String selected = listView_Lessons.getSelectionModel().getSelectedItem();
@@ -300,7 +372,15 @@ public class ViewRole2Home {
 	}
 	
 	/*********
-	 * Helper for label setup
+	 * Helper for label setup: sets the font, minimum width, alignment, and position.
+	 * 
+	 * @param l	the label to set up
+	 * @param ff	the font family name
+	 * @param f	the font size
+	 * @param w	the minimum width
+	 * @param p	the alignment of the text
+	 * @param x	the distance from the left edge of the window
+	 * @param y	the distance from the top edge of the window
 	 */
 	private static void setupLabelUI(Label l, String ff, double f, double w, Pos p, double x, double y) {
 		l.setFont(Font.font(ff, f));
@@ -311,7 +391,17 @@ public class ViewRole2Home {
 	}
 	
 	/********
-	 * Helper for text field setup
+	 * Helper for text field setup: sets the font, width, alignment, position, and whether it
+	 * can be edited.
+	 * 
+	 * @param t	the text field to set up
+	 * @param ff	the font family name
+	 * @param f	the font size
+	 * @param w	the width (both minimum and maximum)
+	 * @param p	the alignment of the text
+	 * @param x	the distance from the left edge of the window
+	 * @param y	the distance from the top edge of the window
+	 * @param e	true if the user can type in the field
 	 */
 	private static void setupTextUI(TextField t, String ff, double f, double w, Pos p, double x, double y, boolean e) {
 		t.setFont(Font.font(ff, f));
@@ -324,7 +414,15 @@ public class ViewRole2Home {
 	}
 	
 	/********
-	 * Helper for button setup
+	 * Helper for button setup: sets the font, minimum width, alignment, and position.
+	 * 
+	 * @param b	the button to set up
+	 * @param ff	the font family name
+	 * @param f	the font size
+	 * @param w	the minimum width
+	 * @param p	the alignment of the text
+	 * @param x	the distance from the left edge of the window
+	 * @param y	the distance from the top edge of the window
 	 */
 	private static void setupButtonUI(Button b, String ff, double f, double w, Pos p, double x, double y) {
 		b.setFont(Font.font(ff, f));

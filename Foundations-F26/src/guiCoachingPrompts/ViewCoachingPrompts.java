@@ -34,49 +34,82 @@ import entityClasses.User;
  */
 public class ViewCoachingPrompts {
 
+	/** Width of the window, taken from FoundationsMain so every page is the same size. */
 	private static double width = applicationMain.FoundationsMain.WINDOW_WIDTH;
+	/** Height of the window, taken from FoundationsMain so every page is the same size. */
 	private static double height = applicationMain.FoundationsMain.WINDOW_HEIGHT;
 
 	// Prompt list
+	/** Title shown at the top of the page. */
 	protected static Label label_PageTitle = new Label("Coaching Prompts");
+	/** Every stored prompt, one per line; selecting one loads it into the form. */
 	protected static ListView<String> list_Prompts = new ListView<>();
+	/** Notices about the prompts, such as damaged prompts that were skipped (S6). */
 	protected static Label label_Notices = new Label();
 
 	// Form for one prompt
+	/** The advice the student will see. */
 	protected static TextField text_PromptText = new TextField();
+	/** Which lesson field the prompt is about. */
 	protected static ComboBox<LessonField> combo_Field = new ComboBox<>();
+	/** When the prompt appears. */
 	protected static ComboBox<Trigger> combo_Trigger = new ComboBox<>();
+	/** The trigger's setting: a number, a category name, or blank for EMPTY. */
 	protected static TextField text_TriggerValue = new TextField();
+	/** Creates a new prompt from the form (S1). */
 	protected static Button button_Create = new Button("Create new");
+	/** Saves the form over the selected prompt (S2). */
 	protected static Button button_Save = new Button("Save changes");
+	/** Turns the selected prompt on or off (S3). */
 	protected static Button button_Toggle = new Button("Enable/Disable");
+	/** Deletes the selected prompt after confirmation (S4). */
 	protected static Button button_Delete = new Button("Delete");
+	/** Empties the form and clears the selection. */
 	protected static Button button_Clear = new Button("Clear form");
 
 	// Preview
+	/** Separates the prompt form from the preview area. */
 	protected static Line line_Separator2 = new Line(20, 380, width - 20, 380);
+	/** Heading for the preview area. */
 	protected static Label label_Preview = new Label("Preview on a sample draft (nothing is saved)");
+	/** Sample lesson title for the preview. */
 	protected static TextField text_SampleTitle = new TextField();
+	/** Sample lesson description for the preview. */
 	protected static TextField text_SampleDescription = new TextField();
+	/** Sample lesson category for the preview. */
 	protected static TextField text_SampleCategory = new TextField();
+	/** Sample lesson module for the preview. */
 	protected static TextField text_SampleModule = new TextField();
+	/** Shows which prompts the sample draft would show (S5). */
 	protected static Button button_Preview = new Button("Preview");
+	/** The prompts the sample draft would show. */
 	protected static ListView<String> list_PreviewResult = new ListView<>();
 
 	// Footer
+	/** Separates the preview area from the footer. */
 	protected static Line line_Separator4 = new Line(20, 525, width - 20, 525);
+	/** Returns to the Viewer &amp; Reviewer home page. */
 	protected static Button button_Return = new Button("Return");
+	/** Ends the application. */
 	protected static Button button_Quit = new Button("Quit");
 
+	/** Shows why an action could not be done. */
 	protected static Alert alertError = new Alert(AlertType.INFORMATION);
+	/** Confirms that an action was done. */
 	protected static Alert alertDone = new Alert(AlertType.INFORMATION);
+	/** Asks staff to confirm before a prompt is deleted. */
 	protected static Alert alertConfirmDelete = new Alert(AlertType.CONFIRMATION);
 
+	/** The single instance of this View; null until the page is first displayed. */
 	private static ViewCoachingPrompts theView;
+	/** The scene for this page. */
 	private static Scene theScene;
+	/** The pane that holds every widget on this page. */
 	private static Pane theRootPane;
 
+	/** The application's main window, which this page is shown in. */
 	protected static Stage theStage;
+	/** The staff member who is logged in. */
 	protected static User theUser;
 
 	/** Only staff reach this page, from the Viewer &amp; Reviewer (Role2) home page. */
@@ -104,6 +137,13 @@ public class ViewCoachingPrompts {
 		theStage.show();
 	}
 
+	/**********
+	 * <p> Method: ViewCoachingPrompts() </p>
+	 *
+	 * <p> Description: Builds the page: sets the position and size of every widget, connects
+	 * each button to its Controller method, and adds the widgets to the window.  It is private
+	 * so it runs only once, from displayCoachingPrompts.</p>
+	 */
 	private ViewCoachingPrompts() {
 		theRootPane = new Pane();
 		theScene = new Scene(theRootPane, width, height);
@@ -183,6 +223,17 @@ public class ViewCoachingPrompts {
 				line_Separator4, button_Return, button_Quit);
 	}
 
+	/**
+	 * Sets the font, minimum width, alignment, and position of a label.
+	 *
+	 * @param l is the label to set up
+	 * @param ff is the font family name
+	 * @param f is the font size
+	 * @param w is the minimum width
+	 * @param p is the alignment of the text
+	 * @param x is the distance from the left edge of the window
+	 * @param y is the distance from the top edge of the window
+	 */
 	private static void setupLabelUI(Label l, String ff, double f, double w, Pos p, double x, double y) {
 		l.setFont(Font.font(ff, f));
 		l.setMinWidth(w);
@@ -191,6 +242,14 @@ public class ViewCoachingPrompts {
 		l.setLayoutY(y);
 	}
 
+	/**
+	 * Sets the font, minimum width, and position of a button.
+	 *
+	 * @param b is the button to set up
+	 * @param x is the distance from the left edge of the window
+	 * @param y is the distance from the top edge of the window
+	 * @param w is the minimum width
+	 */
 	private static void setupButtonUI(Button b, double x, double y, double w) {
 		b.setFont(Font.font("Dialog", 16));
 		b.setMinWidth(w);
@@ -198,6 +257,14 @@ public class ViewCoachingPrompts {
 		b.setLayoutY(y);
 	}
 
+	/**
+	 * Sets the font, width, and position of a text field.
+	 *
+	 * @param t is the text field to set up
+	 * @param x is the distance from the left edge of the window
+	 * @param y is the distance from the top edge of the window
+	 * @param w is the preferred width
+	 */
 	private static void setupTextUI(TextField t, double x, double y, double w) {
 		t.setFont(Font.font("Arial", 15));
 		t.setPrefWidth(w);

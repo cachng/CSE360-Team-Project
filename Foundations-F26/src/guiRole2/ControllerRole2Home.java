@@ -10,7 +10,8 @@ package guiRole2;
  * method to enable a more specific overview of the lessons learned. </p>
  * 
  * @author Thomas Dunham (Project Team 37)
- * 
+ *
+ * @version 1.00	2026-11-18 Initial version for the TP3 Viewer role
  */
 
 public class ControllerRole2Home {
@@ -46,8 +47,10 @@ public class ControllerRole2Home {
 	 * <p> Method: performSearch() </p>
 	 * 
 	 * <p> Description: This method brings up a more specific subgroup of the lessons
-	 * learned in accordance with a given keyword. </p>
-	 * 
+	 * learned in accordance with a given keyword.  An empty query shows every lesson
+	 * again. </p>
+	 *
+	 * @param query	the text typed into the search box
 	 */
 	protected static void performSearch(String query) {
 		if(query.equals("")){
