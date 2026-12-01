@@ -152,7 +152,9 @@ public class Database {
 				+ "emailAddress VARCHAR(255), "
 				+ "adminRole BOOL DEFAULT FALSE, "
 				+ "contributorRole BOOL DEFAULT FALSE, "
-				+ "newRole2 BOOL DEFAULT FALSE)";
+				+ "newRole2 BOOL DEFAULT FALSE, "
+				+ "tempPassword BOOL DEFAULT FALSE, "
+				+ "TemporaryPassword VARCHAR(255) DEFAULT NULL)";
 		statement.execute(userTable);
 
 		// TP4: Curator role.  Added with ALTER so databases created before TP4 still work.
@@ -304,7 +306,8 @@ public class Database {
 	public void register(User user) throws SQLException {
 		String insertUser = "INSERT INTO userDB (userName, password, firstName, middleName, "
 				+ "lastName, preferredFirstName, emailAddress, adminRole, contributorRole, newRole2, "
-				+ "curatorRole) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+				+ "curatorRole, tempPassword, TemporaryPassword) "
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 		try (PreparedStatement pstmt = connection.prepareStatement(insertUser)) {
 			currentUsername = user.getUserName();
 			pstmt.setString(1, currentUsername);
@@ -339,11 +342,18 @@ public class Database {
 			currentCurator = user.getCuratorRole();
 			pstmt.setBoolean(11, currentCurator);
 
+			tempPassword = user.hasTempPassword();
+			pstmt.setBoolean(12, tempPassword);
+
+			TemporaryPassword = user.getTempPassword();
+			pstmt.setString(13, TemporaryPassword);
+
 			pstmt.executeUpdate();
 		}
 		
 	}
 	
+	public boolean deleteUser(String username) {
 /*******
  *  <p> Method: List getUserList() </p>
  *  
@@ -807,6 +817,8 @@ public boolean loginContributor(User user) {
 	        ps.setString(1, newPassword);
 	        ps.setString(2, userName);
 	        ps.executeUpdate();
+	        tempPassword = false;
+	        TemporaryPassword = null;
 	    } catch (SQLException e) {
 	        System.err.println("*** ERROR *** Database error trying to update password: " + e.getMessage());
 	        e.printStackTrace();
